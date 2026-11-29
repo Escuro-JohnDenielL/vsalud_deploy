@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 // Patron Controller Related
 use Illuminate\Support\Facades\Route;
@@ -73,7 +73,7 @@ Route::name('patron.')->group(function () {
     Route::get('/cancel-reservation', [CancellationController::class, 'index'])->name('cancel-reservation');
 });
 
-// Patron cancellation (public routes, no auth required — ownership is proved by
+// Patron cancellation (public routes, no auth required â€” ownership is proved by
 // tracking code plus the booking email on every call, not by a numeric id)
 Route::post('/cancel-reservation/lookup', [CancellationController::class, 'lookup'])
     ->middleware('throttle:cancel-lookup')
@@ -89,12 +89,12 @@ Route::post('/waitlist/join', [WaitlistController::class, 'join'])
 
 // Admin Authentication Routes (NO MIDDLEWARE - accessible to non-authenticated users)
 Route::prefix('admin')->name('admin.')->group(function () {
-    // Login (signup removed — accounts created via IT section only)
+    // Login (signup removed â€” accounts created via IT section only)
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 });
 
-// MFA Routes (authenticated but before page permission check — MFA check happens inside)
+// MFA Routes (authenticated but before page permission check â€” MFA check happens inside)
 Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'auth.session'])->group(function () {
     // MFA Setup (first-time)
     Route::get('/mfa/setup', [\App\Http\Controllers\Admin\MfaController::class, 'showSetup'])->name('mfa.setup');
@@ -124,7 +124,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'auth.session'
     Route::delete('/packages/{package}', [PackageController::class, 'destroy'])->name('packages.destroy');
 
     // Venue galleries. Photos live on the venue (one copy) and are reused by
-    // every package bound to it — packages never store villa photos.
+    // every package bound to it â€” packages never store villa photos.
     Route::get('/venues', [VenueController::class, 'index'])->name('venues');
     Route::post('/venues', [VenueController::class, 'store'])->name('venues.store');
     Route::put('/venues/{venue}', [VenueController::class, 'update'])->name('venues.update');
@@ -140,7 +140,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'auth.session'
         ->name('inquiries.update-status');
     Route::post('/inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
 
-    // AI-assisted reply draft (Google Gemini) — max 10 requests per minute
+    // AI-assisted reply draft (Google Gemini) â€” max 10 requests per minute
     Route::post('/inquiries/draft-reply', [InquiryController::class, 'draftReply'])
         ->name('inquiries.draft-reply')
         ->middleware('throttle:10,1');
@@ -211,7 +211,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'auth.session'
     // Payment status management
     Route::patch('/payments/{payment}/status', [\App\Http\Controllers\Admin\PaymentStatusController::class, 'update'])->name('payments.status');
 
-    // AI-assisted Event Brief for a reservation (Google Gemini) — max 10 requests per minute
+    // AI-assisted Event Brief for a reservation (Google Gemini) â€” max 10 requests per minute
     Route::post('/reservations/{id}/ai-brief', [AdminReservationController::class, 'aiBrief'])
         ->name('reservations.ai-brief')
         ->middleware('throttle:10,1');
@@ -239,7 +239,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'auth.session'
     // Payment Logs (admin)
     Route::get('/payment-logs', [\App\Http\Controllers\Admin\PaymentLogsController::class, 'index'])->name('payment-logs');
 
-    // Stream a payment receipt (image/PDF) from the storage disk — Railway-safe
+    // Stream a payment receipt (image/PDF) from the storage disk â€” Railway-safe
     // (does not depend on the public/storage symlink). Admin auth + MFA required.
     Route::get('/receipts/{payment}', [\App\Http\Controllers\Admin\PaymentLogsController::class, 'showReceipt'])->name('receipts.show');
 
@@ -250,7 +250,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'auth.session'
     Route::post('/incident-logs/{id}', [\App\Http\Controllers\Admin\IncidentLogController::class, 'update'])->name('incident-logs.update');
     Route::delete('/incident-logs/{id}', [\App\Http\Controllers\Admin\IncidentLogController::class, 'destroy'])->name('incident-logs.destroy');
 
-    // Audit Logs (admin) — read-only trail of every admin action.
+    // Audit Logs (admin) â€” read-only trail of every admin action.
     // Page access is granted through the 'audit-logs' page permission.
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs');
     Route::get('/audit-logs/export', [AuditLogController::class, 'export'])->name('audit-logs.export');
@@ -308,7 +308,7 @@ Route::get('/', LandingController::class)->name('landing');
 Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots'])->name('seo.robots');
 
-// IT Management (super_admin only — inside admin guard)
+// IT Management (super_admin only â€” inside admin guard)
 Route::prefix('admin/it')->name('admin.it.')->middleware(['auth:admin', 'role.admin:super_admin'])->group(function () {
     Route::get('/dashboard', [AdminManagementController::class, 'index'])->name('dashboard');
     Route::post('/store', [AdminManagementController::class, 'store'])->name('store');
@@ -322,7 +322,7 @@ Route::prefix('admin/it')->name('admin.it.')->middleware(['auth:admin', 'role.ad
     Route::get('/permissions/{id}', [AdminPermissionController::class, 'edit'])->name('permissions');
 });
 
-// Form Builder (super_admin only — separate from IT Management)
+// Form Builder (super_admin only â€” separate from IT Management)
 Route::prefix('admin/forms')->name('admin.forms.')->middleware(['auth:admin', 'role.admin:super_admin'])->group(function () {
     Route::get('/', [FormBuilderController::class, 'index'])->name('index');
     Route::get('/{form}/edit', [FormBuilderController::class, 'edit'])->name('edit');
@@ -334,13 +334,13 @@ Route::prefix('admin/forms')->name('admin.forms.')->middleware(['auth:admin', 'r
     Route::post('/{form}/publish', [FormBuilderController::class, 'publish'])->name('publish');
 });
 
-// Permissions API routes (super_admin only — outside admin it group but still gated by role)
+// Permissions API routes (super_admin only â€” outside admin it group but still gated by role)
 Route::prefix('admin/permissions')->name('admin.permissions.')->middleware(['auth:admin', 'role.admin:super_admin'])->group(function () {
     Route::post('/{id}/update', [AdminPermissionController::class, 'update'])->name('update');
     Route::post('/{id}/preset', [AdminPermissionController::class, 'applyPreset'])->name('preset');
 });
 // -------------------------------------------------------------------
-// Generic fallback route named 'login' — used by Authenticate middleware
+// Generic fallback route named 'login' â€” used by Authenticate middleware
 // when no specific guard is matched
 // -------------------------------------------------------------------
 Route::get('/login', function () {
@@ -348,3 +348,65 @@ Route::get('/login', function () {
 })->name('login');
 
 
+
+// -------------------------------------------------------------------
+// TEMPORARY deploy diagnostic (token-gated). Reports why the landing
+// page fails in production and can apply the reviews migration on
+// demand. Remove this block once the Railway 500 is resolved.
+// -------------------------------------------------------------------
+Route::get('/__diag/{token}', function (string $token) {
+    abort_unless(hash_equals('vsdiag-8f2a1c9b47d6e305', $token), 404);
+
+    $report = [
+        'env' => config('app.env'),
+        'debug' => (bool) config('app.debug'),
+        'php' => PHP_VERSION,
+        'app_key_set' => config('app.key') !== '',
+    ];
+
+    try {
+        $report['tables'] = [
+            'reviews' => \Illuminate\Support\Facades\Schema::hasTable('reviews'),
+            'venues' => \Illuminate\Support\Facades\Schema::hasTable('venues'),
+            'venue_photos' => \Illuminate\Support\Facades\Schema::hasTable('venue_photos'),
+            'venue_rates' => \Illuminate\Support\Facades\Schema::hasTable('venue_rates'),
+            'inquiry' => \Illuminate\Support\Facades\Schema::hasTable('inquiry'),
+        ];
+        $report['migrations'] = \Illuminate\Support\Facades\DB::table('migrations')
+            ->whereIn('migration', [
+                '2026_11_26_000001_create_reviews_table',
+                '2026_11_27_000001_backfill_payment_settings_permission',
+            ])->pluck('migration')->values();
+        $report['inquiry_id_type'] = \Illuminate\Support\Facades\DB::selectOne(
+            "select column_type from information_schema.columns where table_schema = database() and table_name = 'inquiry' and column_name = 'inquiry_id'"
+        )->column_type ?? null;
+    } catch (\Throwable $e) {
+        $report['db_error'] = get_class($e) . ': ' . $e->getMessage();
+    }
+
+    if (request()->boolean('migrate') && ($report['tables']['reviews'] ?? false) === false) {
+        try {
+            \Illuminate\Support\Facades\Artisan::call('migrate', [
+                '--force' => true,
+                '--path' => 'database/migrations/2026_11_26_000001_create_reviews_table.php',
+            ]);
+            $report['migrate'] = trim(\Illuminate\Support\Facades\Artisan::output());
+        } catch (\Throwable $e) {
+            $report['migrate_error'] = get_class($e) . ': ' . $e->getMessage();
+        }
+    }
+
+    try {
+        app(\App\Http\Controllers\LandingController::class)()->render();
+        $report['landing'] = 'ok (controller and view rendered)';
+    } catch (\Throwable $e) {
+        $report['landing_error'] = [
+            'class' => get_class($e),
+            'message' => $e->getMessage(),
+            'at' => $e->getFile() . ':' . $e->getLine(),
+            'sql' => $e instanceof \Illuminate\Database\QueryException ? $e->getSql() : null,
+        ];
+    }
+
+    return response()->json($report, 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+});
