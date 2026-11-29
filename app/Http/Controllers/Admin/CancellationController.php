@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\CancellationRequest;
 use App\Models\Reservation;
 use App\Models\Inquiry;
+use App\Models\Payment;
 use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -87,6 +88,53 @@ class CancellationController extends Controller
         $reservation = $cancelRequest->reservation;
         $inquiry = $reservation ? Inquiry::find($reservation->inquiry_id) : null;
 
+        // A cancelled booking can still have receipts waiting for review. Each
+        // one needs an explicit decision: void it, or leave it for review. The
+        // decision is required before anything is changed, so nothing is ever
+        // voided silently.
+        $pendingPayments = $inquiry
+            ? Payment::where('inquiry_id', $inquiry->inquiry_id)
+                ->where('status', 'pending')
+                ->orderBy('payment_id')
+                ->get()
+            : collect();
+
+        $paymentDecisions = $this->paymentDecisions($request->input('payment_decisions'));
+
+        if ($pendingPayments->isNotEmpty()) {
+            $invalid = $pendingPayments->first(
+                fn (Payment $payment) => isset($paymentDecisions[$payment->payment_id])
+                    && ! in_array($paymentDecisions[$payment->payment_id], ['void', 'review'], true)
+            );
+
+            if ($invalid) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Each pending payment must be marked void or left for review.',
+                ], 422);
+            }
+
+            $missing = $pendingPayments->reject(
+                fn (Payment $payment) => isset($paymentDecisions[$payment->payment_id])
+            );
+
+            if ($missing->isNotEmpty()) {
+                return response()->json([
+                    'success' => false,
+                    'needs_payment_decisions' => true,
+                    'message' => 'Choose what happens to each pending payment before approving this cancellation.',
+                    'pending_payments' => $pendingPayments->map(fn (Payment $payment) => [
+                        'payment_id' => $payment->payment_id,
+                        'tracking_code' => $payment->tracking_code,
+                        'payment_type' => $payment->payment_type,
+                        'payment_method' => $payment->payment_method,
+                        'amount' => $payment->amount,
+                        'created_at' => vs_datetime($payment->created_at),
+                    ])->values(),
+                ], 409);
+            }
+        }
+
         $mailSent = true;
 
         try {
@@ -98,6 +146,32 @@ class CancellationController extends Controller
             $cancelRequest->refund_override = $refundOverride;
             $cancelRequest->refund_override_note = $refundOverride ? $request->admin_note : null;
             $cancelRequest->save();
+
+            // Apply the pending-payment decisions and record each one. A
+            // receipt left for review keeps its pending status on purpose.
+            foreach ($pendingPayments as $payment) {
+                $decision = $paymentDecisions[$payment->payment_id] ?? 'review';
+
+                if ($decision === 'void') {
+                    $payment->status = 'rejected';
+                    $payment->admin_note = 'Voided when cancellation request #' . $cancelRequest->id
+                        . ' was approved. ' . $validated['admin_note'];
+                    $payment->save();
+                }
+
+                ActivityLog::create([
+                    'admin_id'      => $admin->admin_id,
+                    'activity_type' => $decision === 'void' ? 'Payment Voided' : 'Payment Left For Review',
+                    'category'      => 'data',
+                    'subject'       => 'Payment #' . $payment->payment_id,
+                    'description'   => "Admin {$admin->f_name} {$admin->l_name} "
+                        . ($decision === 'void' ? 'voided' : 'left for review')
+                        . " pending payment #{$payment->payment_id} while approving cancellation request #{$cancelRequest->id}."
+                        . AuditNote::describe($validated['admin_note']),
+                    'reserve_id'    => $reservation ? $reservation->reserve_id : null,
+                    'inquiry_id'    => $inquiry ? $inquiry->inquiry_id : null,
+                ]);
+            }
 
             // Update reservation status
             if ($reservation) {
@@ -186,6 +260,30 @@ class CancellationController extends Controller
                 'message' => 'Failed to approve cancellation. Please try again.',
             ]);
         }
+    }
+
+    /**
+     * Normalise the per-payment decisions sent by the approval dialog.
+     *
+     * @return array<int, string> payment_id => void|review
+     */
+    private function paymentDecisions(mixed $raw): array
+    {
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $decisions = [];
+
+        foreach ($raw as $paymentId => $decision) {
+            if (! is_numeric($paymentId) || ! is_string($decision)) {
+                continue;
+            }
+
+            $decisions[(int) $paymentId] = $decision;
+        }
+
+        return $decisions;
     }
 
     /**

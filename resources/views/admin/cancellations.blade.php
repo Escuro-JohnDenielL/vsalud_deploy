@@ -160,6 +160,15 @@
                     </select>
                 </div>
 
+                <div class="form-group" id="approvePaymentsWrapper" hidden>
+                    <label>Pending payments</label>
+                    <p class="vs-none" style="margin: 4px 0 8px; font-size: 13px;">
+                        This booking still has receipts waiting for review. Choose what happens to each one.
+                        Nothing is voided unless you choose it.
+                    </p>
+                    <div id="approvePayments"></div>
+                </div>
+
                 <div class="form-group">
                     <label for="approveNote">Admin Note (required, included in email):</label>
                     <textarea id="approveNote" name="admin_note" rows="3" placeholder="Why is this cancellation being approved?" required minlength="5"></textarea>
