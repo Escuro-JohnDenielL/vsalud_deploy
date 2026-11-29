@@ -56,7 +56,10 @@ body.landing-page { margin: 0; overflow-x: hidden; background: var(--landing-bei
 .portal-action__copy strong { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
 .portal-action__copy small { margin-top: 3px; font-size: 10px; opacity: .85; }
 .portal-action__arrow { color: var(--landing-beige); font-size: 20px; }
-.landing-venues, .landing-reviews { padding: clamp(62px, 8vw, 104px) 0; }
+/* Each nav target fills the space under the fixed 72px nav so clicking
+   Venues/Reviews shows a complete panel: same background top to bottom and
+   the content centred instead of hugging one edge. */
+.landing-venues, .landing-reviews { display: flex; min-height: calc(100svh - 72px); flex-direction: column; align-items: center; justify-content: center; padding: clamp(40px, 5vh, 72px) 0; }
 .landing-venues { position: relative; isolation: isolate; overflow: hidden; background: var(--landing-beige); }
 .landing-venues__backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .landing-venues__backdrop::after { position: absolute; inset: 0; background: rgba(250,248,239,.94); content: ""; }
@@ -64,7 +67,7 @@ body.landing-page { margin: 0; overflow-x: hidden; background: var(--landing-bei
 .landing-venues__backdrop-image.is-active { opacity: 1; }
 .landing-reviews { background: #f3f1e7; text-align: center; }
 .landing-venues .container, .landing-reviews .container { position: relative; z-index: 1; display: block; width: min(92%, 1200px); max-width: 1200px; margin: 0 auto; padding: 0; }
-.landing-venues .container { width: min(92%, 1560px); max-width: 1560px; }
+.landing-venues .container, .landing-reviews .container { width: min(92%, 1560px); max-width: 1560px; }
 .landing-section-heading { max-width: 740px; margin: 0 auto 34px; text-align: center; }
 .landing-section-heading h2 { margin: 12px 0; color: var(--landing-deep); font-family: var(--landing-display); font-size: clamp(36px, 5vw, 56px); font-weight: 600; line-height: 1; text-wrap: balance; }
 .landing-section-heading h2 em { color: var(--landing-emerald); }
@@ -95,7 +98,7 @@ body.landing-page { margin: 0; overflow-x: hidden; background: var(--landing-bei
    centred instead of hugging the left. The basis keeps every card the same
    width, so nothing stretches to fill the row. */
 .landing-review-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin: 0 0 28px; text-align: left; }
-.landing-review-card { flex: 0 1 calc((100% - 54px) / 4); min-width: 0; padding: 22px; border: 1px solid rgba(0,76,58,.12); border-radius: 18px; background: #fff; box-shadow: 0 8px 22px rgba(0,76,58,.06); }
+.landing-review-card { display: flex; flex-direction: column; flex: 0 1 calc((100% - 54px) / 4); min-width: 0; padding: 22px; border: 1px solid rgba(0,76,58,.12); border-radius: 18px; background: #fff; box-shadow: 0 8px 22px rgba(0,76,58,.06); }
 @media (max-width: 1234.98px) {
   .landing-review-card { flex-basis: calc((100% - 36px) / 3); }
 }
@@ -105,11 +108,16 @@ body.landing-page { margin: 0; overflow-x: hidden; background: var(--landing-bei
 @media (max-width: 605.98px) {
   .landing-review-card { flex-basis: 100%; }
 }
+/* On wide screens all six reviews share one row, so the Reviews panel fits
+   under the nav with no dangling half-row. */
+@media (min-width: 1400px) {
+  .landing-review-card { flex-basis: calc((100% - 90px) / 6); }
+}
 .landing-review-card__rating { margin: 0 0 12px; color: var(--landing-emerald); font-size: 13px; font-weight: 700; }
-.landing-review-card blockquote { margin: 0 0 18px; color: var(--landing-deep); font-size: 14px; line-height: 1.7; }
+.landing-review-card blockquote { flex: 1; margin: 0 0 18px; color: var(--landing-deep); font-size: 14px; line-height: 1.7; }
 .landing-review-card__byline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: var(--landing-deep); font-size: 12px; }
 .landing-review-card__byline span { color: var(--landing-emerald); font-size: 10px; font-weight: 600; }
-.landing-review-card__meta { margin: 6px 0 0; color: var(--landing-muted); font-size: 11px; letter-spacing: .02em; }
+.landing-review-card__meta { min-height: 3em; margin: 6px 0 0; color: var(--landing-muted); font-size: 11px; letter-spacing: .02em; }
 .landing-empty-state { max-width: 650px; margin: 0 auto; padding: 20px; border: 1px dashed rgba(0,76,58,.24); border-radius: 16px; color: var(--landing-muted); text-align: center; }
 @media (max-width: 1199.98px) {
   .landing-venue-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }

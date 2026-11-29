@@ -226,9 +226,9 @@
                                     <strong>{{ $review->display_name ?: 'Verified patron' }}</strong>
                                     <span>Completed booking</span>
                                 </p>
-                                @if ($reviewMeta)
-                                    <p class="landing-review-card__meta">{{ $reviewMeta }}</p>
-                                @endif
+                                {{-- Always rendered: the reserved height keeps the byline
+                                     row level across cards, even without meta text. --}}
+                                <p class="landing-review-card__meta">{{ $reviewMeta }}</p>
                             </article>
                         @endforeach
                     </div>
