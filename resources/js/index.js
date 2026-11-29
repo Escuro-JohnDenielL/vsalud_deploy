@@ -77,6 +77,47 @@ if (venueSection && venueCards.length && venueBackdropImages.length === 2) {
     });
 }
 
+/* Sideways card rows: expose the track as a focusable, labelled region only
+   while it really scrolls horizontally, so keyboard users can arrow through
+   it and desktop/tablet keeps its normal tab order. */
+const hscrollRows = document.querySelectorAll(".vs-hscroll[data-scroll-label]");
+
+if (hscrollRows.length) {
+    const syncHscrollRow = (row) => {
+        const overflowX = window.getComputedStyle(row).overflowX;
+        const scrollsSideways = overflowX === "auto" || overflowX === "scroll";
+        const scrollable = scrollsSideways && row.scrollWidth > row.clientWidth + 1;
+
+        if (scrollable) {
+            row.setAttribute("tabindex", "0");
+            row.setAttribute("role", "region");
+            row.setAttribute("aria-label", row.dataset.scrollLabel);
+        } else {
+            row.removeAttribute("tabindex");
+            row.removeAttribute("role");
+            row.removeAttribute("aria-label");
+        }
+    };
+
+    const syncHscrollRows = () => hscrollRows.forEach(syncHscrollRow);
+    let syncFrame = 0;
+    const syncHscrollRowsSoon = () => {
+        window.cancelAnimationFrame(syncFrame);
+        syncFrame = window.requestAnimationFrame(syncHscrollRows);
+    };
+
+    syncHscrollRows();
+    window.addEventListener("resize", syncHscrollRowsSoon, { passive: true });
+    window.addEventListener("load", syncHscrollRowsSoon);
+
+    // ResizeObserver runs after layout, so re-sync when the row changes size
+    // even if the window resize event arrives before the CSS breakpoint applies.
+    if (typeof ResizeObserver === "function") {
+        const rowObserver = new ResizeObserver(syncHscrollRows);
+        hscrollRows.forEach((row) => rowObserver.observe(row));
+    }
+}
+
 if (navMenu && menuButton) {
     const closeMenu = () => {
         navMenu.classList.remove("show");

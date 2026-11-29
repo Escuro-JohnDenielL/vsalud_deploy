@@ -114,7 +114,14 @@
                 </div>
 
                 @if ($venues->isNotEmpty())
-                    <div class="landing-venue-grid">
+                    @if ($venues->count() > 1)
+                        <p class="vs-hscroll__hint">
+                            <span aria-hidden="true">&larr;</span>
+                            Swipe right to see more venues
+                            <span aria-hidden="true">&rarr;</span>
+                        </p>
+                    @endif
+                    <div class="landing-venue-grid vs-hscroll" data-scroll-label="Venues, scroll horizontally">
                         @foreach ($venues as $venue)
                             @php
                                 $cover = $venue->photos->first(fn ($photo) => \App\Support\PublicImage::exists($photo->path));
@@ -199,7 +206,14 @@
                 </div>
 
                 @if ($reviews->isNotEmpty())
-                    <div class="landing-review-grid">
+                    @if ($reviews->count() > 1)
+                        <p class="vs-hscroll__hint">
+                            <span aria-hidden="true">&larr;</span>
+                            Swipe right to see more reviews
+                            <span aria-hidden="true">&rarr;</span>
+                        </p>
+                    @endif
+                    <div class="landing-review-grid vs-hscroll" data-scroll-label="Reviews, scroll horizontally">
                         @foreach ($reviews as $review)
                             @php
                                 $reviewInquiry = $review->inquiry;

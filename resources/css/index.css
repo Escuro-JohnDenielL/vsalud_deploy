@@ -273,3 +273,52 @@ body.landing-page { margin: 0; overflow-x: hidden; background: var(--landing-bei
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Shared sideways card row (opt-in). The landing Venues and Reviews sections
+   use it on mobile so the cards become one swipeable, snapping track instead
+   of a long stacked column. Set --vs-hscroll-card on the row to control card
+   width. The default mirrors the patron package row: a card fills the row up
+   to 380px, with the swipe hint below the heading as the affordance. */
+.vs-hscroll__hint { display: none; }
+
+@media (max-width: 767.98px) {
+  .vs-hscroll {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 4px 0 12px;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vs-hscroll > * {
+    flex: 0 0 var(--vs-hscroll-card, min(380px, 100%));
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  /* The row is focusable only while it actually scrolls (added by JS), so
+     keyboard users can arrow through it without a desktop tab stop. */
+  .vs-hscroll:focus-visible {
+    outline: 2px solid var(--landing-emerald);
+    outline-offset: 4px;
+    border-radius: 20px;
+  }
+
+  .vs-hscroll__hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: var(--landing-muted);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+  }
+}
