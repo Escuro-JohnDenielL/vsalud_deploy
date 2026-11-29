@@ -86,10 +86,15 @@ to the log instead of delivered, and the UI still reports success.
   release, and the image rebuilds only when a watched path changes. The container
   can therefore lag behind PHP security releases. Rebuild the service after a PHP
   security announcement to pick up the current patch level.
-- **Seeding.** No deploy step runs `db:seed`.
-- **Migrations.** The start command runs a hardcoded list of migration paths, not
-  `migrate --force`. Migrations not named there (including the three
-  `2026_09_30_*` migrations) will not run automatically.
+- **Seeding.** The deploy only runs `VenueSeeder`; no other seeder runs
+  automatically.
+- **Migrations.** The start command (`railway.json` and `Procfile`) runs a
+  hardcoded list of migration paths, not `migrate --force`. **Every new
+  migration must be appended to both files**, otherwise it never runs in
+  production: leaving out `2026_11_26_000001_create_reviews_table.php` made the
+  landing page (`/`) return HTTP 500 while every other page stayed up. Older
+  migrations not named there (including the three `2026_09_30_*` migrations)
+  still do not run automatically.
 
 ## Fresh database — manual steps
 
