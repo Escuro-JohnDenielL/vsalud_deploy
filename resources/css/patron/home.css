@@ -1,13 +1,16 @@
-/* Five packages share one row on wide screens; smaller screens can scroll the row. */
-.patron-content--packages {
-  padding-bottom: calc(clamp(200px, 10.416667vw, 240px) - var(--vs-space-3) - var(--vs-space-8));
+/* Keep the package deck centred in the space below the nav whenever it is
+   shorter than the viewport, matching the admin Packages page, instead of
+   leaving a blank strip at the bottom. Taller content keeps its normal
+   top-aligned flow and just scrolls. */
+.vs-layout--patron .patron-content--packages > .vs-patron-packages {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - var(--navbar-height) - 72px);
+  min-height: calc(100dvh - var(--navbar-height) - 72px);
 }
 
-@media (max-width: 768px) {
-  .patron-content--packages {
-    padding-bottom: calc(160px - var(--vs-space-3) - 15px - var(--vs-space-8));
-  }
-}
+/* Five packages share one row on wide screens; smaller screens can scroll the row. */
 
 .packages {
   display: grid;
