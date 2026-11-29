@@ -1146,6 +1146,11 @@ body.vs-layout--admin :is(.vs-admin-dashboard__edit-modal, .vs-admin-dashboard__
   transition: transform var(--transition-base), opacity var(--transition-fast);
 }
 
+/* Backdrop behind the open mobile nav sheet; hidden everywhere else. */
+.vs-nav-backdrop {
+  display: none;
+}
+
 /* Collapse the patron and admin navs into a hamburger menu on smaller viewports */
 @media (max-width: 991.98px) {
   body.nav-js .nav-collapsible {
@@ -1162,22 +1167,30 @@ body.vs-layout--admin :is(.vs-admin-dashboard__edit-modal, .vs-admin-dashboard__
     display: inline-flex;
   }
 
+  /* Below the sticky bar and out of flex flow: opening the menu overlays the
+     page instead of growing the header and pushing the content down. */
   body.nav-js .nav-collapsible :is(.nav-links, .vs-admin-nav__links) {
     display: none;
-    order: 3;
-    flex-basis: 100%;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 1;
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
     width: 100%;
-    padding: 10px 0 6px;
-    margin: 0;
-    height: auto;
-    min-height: 0;
     max-height: calc(100vh - var(--navbar-height) - 8px);
+    max-height: calc(100dvh - var(--navbar-height) - 8px);
+    margin: 0;
+    padding: var(--vs-space-3) var(--vs-space-4) var(--vs-space-4);
     overflow-y: auto;
-    position: static;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     border-top: 1px solid var(--color-border-light);
+    border-radius: 0 0 var(--vs-radius-card) var(--vs-radius-card);
+    background: var(--vs-color-surface, #fff);
+    box-shadow: var(--vs-shadow-card);
   }
 
   body.nav-js .nav-collapsible.open :is(.nav-links, .vs-admin-nav__links) {
@@ -1214,19 +1227,18 @@ body.vs-layout--admin :is(.vs-admin-dashboard__edit-modal, .vs-admin-dashboard__
   }
 
   body.nav-js.vs-layout--admin .vs-admin-nav > .vs-admin-nav__links {
-    flex: 0 0 100%;
     height: auto;
     min-height: 0;
     margin: 0;
-    padding: var(--vs-space-3) 0 var(--vs-space-2);
+    padding: var(--vs-space-3) var(--vs-space-4) var(--vs-space-4);
     border: 0;
     border-top: 1px solid var(--vs-color-control-border);
-    background: transparent;
+    background: var(--vs-color-surface);
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
     gap: var(--vs-space-1);
-    max-height: calc(100dvh - var(--navbar-height) - var(--vs-space-4));
+    max-height: calc(100dvh - var(--navbar-height) - var(--vs-space-2));
     overflow-y: auto;
   }
 
@@ -1247,6 +1259,29 @@ body.vs-layout--admin :is(.vs-admin-dashboard__edit-modal, .vs-admin-dashboard__
 
   body.nav-js.vs-layout--admin .vs-admin-nav .vs-account-toggle {
     justify-content: flex-start;
+  }
+
+  /* Backdrop behind the open sheet; the nav lifts above page content and admin
+     row menus but stays below modals, notifications and the request indicator. */
+  .vs-nav-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 940;
+    display: none;
+    background: rgba(0, 76, 58, 0.45);
+    overscroll-behavior: contain;
+  }
+
+  body.nav-menu-open .vs-nav-backdrop {
+    display: block;
+  }
+
+  body.nav-menu-open .nav-collapsible {
+    z-index: 950;
+  }
+
+  body.nav-menu-open {
+    overflow: hidden;
   }
 
   /* Animate hamburger into an X when open */

@@ -119,6 +119,8 @@
         </button>
     </nav>
 
+    <x-nav-backdrop />
+
     {{-- Site-wide notification confirmation modal (handles ?toast= redirects and flash messages) --}}
     <x-ui.notification-modal />
 

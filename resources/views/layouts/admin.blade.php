@@ -255,6 +255,8 @@
         </ul>
     </nav>
 
+    <x-nav-backdrop />
+
     <main class="admin-content">
         @yield('content')
     </main>

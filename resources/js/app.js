@@ -294,7 +294,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ----------------------------------------------------------
-       Responsive navigation menu (patron and admin).
+       Responsive navigation sheet (patron and admin).
+       Below 992px the links panel is absolutely positioned under
+       the sticky header, so opening it overlays the page instead
+       of pushing it down. A backdrop closes it, body scroll is
+       locked while open, and the sheet resets on resize/navigation.
        ---------------------------------------------------------- */
     const nav = document.querySelector('.nav-collapsible');
     if (!nav) return;
@@ -303,16 +307,54 @@ document.addEventListener('DOMContentLoaded', () => {
     const links = nav.querySelector(':scope > .nav-links, :scope > .vs-admin-nav__links');
     if (!toggle) return;
 
-    const setOpen = (open) => {
-        nav.classList.toggle('open', open);
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (links) links.setAttribute('aria-hidden', open ? 'false' : 'true');
+    const backdrop = document.querySelector('[data-nav-backdrop]');
+    const mobileNav = window.matchMedia('(max-width: 991.98px)');
+    let savedPaddingRight = '';
+
+    const isOpen = () => nav.classList.contains('open');
+
+    const lockScroll = () => {
+        const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+        savedPaddingRight = document.body.style.paddingRight;
+        if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
+        document.body.classList.add('nav-menu-open');
+    };
+
+    const unlockScroll = () => {
+        document.body.classList.remove('nav-menu-open');
+        document.body.style.paddingRight = savedPaddingRight;
+    };
+
+    const setOpen = (open, { restoreFocus = false } = {}) => {
+        const willOpen = open && mobileNav.matches;
+        nav.classList.toggle('open', willOpen);
+        toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+
+        if (willOpen) {
+            lockScroll();
+        } else {
+            unlockScroll();
+        }
+
+        if (links) {
+            if (mobileNav.matches) {
+                links.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
+            } else {
+                links.removeAttribute('aria-hidden');
+            }
+        }
+
+        if (restoreFocus && toggle.offsetParent !== null) toggle.focus();
     };
 
     toggle.addEventListener('click', (e) => {
         e.stopPropagation();
-        setOpen(!nav.classList.contains('open'));
+        setOpen(!isOpen());
     });
+
+    if (backdrop) {
+        backdrop.addEventListener('click', () => setOpen(false, { restoreFocus: true }));
+    }
 
     // Close the panel after choosing a destination, but keep it open while the
     // patron is expanding a dropdown group (that toggle is a link too).
@@ -325,12 +367,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Close when tapping anywhere outside the menu.
     document.addEventListener('click', (e) => {
-        if (nav.classList.contains('open') && !nav.contains(e.target)) setOpen(false);
+        if (isOpen() && !nav.contains(e.target)) setOpen(false);
     });
 
     // Close on Escape for accessibility.
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && nav.classList.contains('open')) setOpen(false);
+        if (e.key === 'Escape' && isOpen()) setOpen(false, { restoreFocus: true });
+    });
+
+    // Back to desktop, or restoring the page from the back/forward cache,
+    // must leave the menu closed and the page scroll unlocked.
+    const resetMenu = () => setOpen(false);
+    if (typeof mobileNav.addEventListener === 'function') {
+        mobileNav.addEventListener('change', resetMenu);
+    } else if (typeof mobileNav.addListener === 'function') {
+        mobileNav.addListener(resetMenu);
+    }
+    window.addEventListener('popstate', resetMenu);
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) resetMenu();
     });
 });
 
