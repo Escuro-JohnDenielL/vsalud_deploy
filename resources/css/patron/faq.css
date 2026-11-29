@@ -13,7 +13,7 @@
   box-shadow: var(--shadow-lg);
 }
 
-.faq-container h2 {
+.faq-container h1 {
   text-align: center;
   font-size: 32px;
   color: #007b3d;
@@ -92,7 +92,7 @@
     margin: 20px;
   }
 
-  .faq-container h2 {
+  .faq-container h1 {
     font-size: 28px;
   }
 
@@ -111,7 +111,7 @@
     padding: 15px;
   }
 
-  .faq-container h2 {
+  .faq-container h1 {
     font-size: 24px;
   }
 
@@ -130,7 +130,7 @@
     margin: 10px;
   }
 
-  .faq-container h2 {
+  .faq-container h1 {
     font-size: 20px;
   }
 
@@ -164,7 +164,7 @@
   box-shadow: var(--vs-shadow-card);
 }
 
-.vs-layout--patron .faq-container h2 {
+.vs-layout--patron .faq-container h1 {
   margin: 0 0 var(--vs-space-5);
   color: var(--vs-color-deep-green);
   font-family: var(--vs-font-display);
@@ -226,7 +226,7 @@
     padding: var(--vs-space-4);
   }
 
-  .vs-layout--patron .faq-container h2 {
+  .vs-layout--patron .faq-container h1 {
     font-size: 24px;
   }
 }

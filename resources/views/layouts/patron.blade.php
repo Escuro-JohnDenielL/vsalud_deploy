@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Villa Salud Patron')</title>
+    <meta name="description" content="@yield('meta_description', 'Browse Villa Salud Catering packages and venue rates, track a booking, or reserve a venue online.')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Villa Salud Catering">
+    <meta property="og:title" content="@yield('title', 'Villa Salud Catering')">
+    <meta property="og:description" content="@yield('meta_description', 'Browse Villa Salud Catering packages and venue rates, track a booking, or reserve a venue online.')">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
 
     <link rel="icon" type="image/png" href="{{ asset('images/vs_logo.png') }}" />
 
@@ -18,7 +25,7 @@
     @stack('styles')
 </head>
 
-<body class="vs-layout--patron" style="--patron-backdrop-image: url('{{ asset('images/background_picture.jpeg') }}')">
+<body class="vs-layout--patron" style="--vs-backdrop-image: url('{{ asset('images/background_picture.jpeg') }}')">
     {{-- The app chrome carries the landing page identity: the real Villa Salud
          logo plus the portal label, in the same "pulled down" bar the landing
          page uses once it scrolls. No banner strip above the nav. --}}

@@ -1,6 +1,7 @@
 @extends('layouts.patron')
 
-@section('title', 'Data Privacy Notice')
+@section('title', 'Data Privacy Notice | Villa Salud Catering')
+@section('meta_description', 'How Villa Salud Catering collects, uses, protects and retains your personal information under the Data Privacy Act of 2012.')
 
 @push('styles')
     @vite('resources/css/patron/privacy.css')

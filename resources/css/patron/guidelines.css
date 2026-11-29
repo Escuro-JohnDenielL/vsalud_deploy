@@ -26,6 +26,14 @@
   margin-bottom: 15px;
 }
 
+.guidelines-content__title {
+  margin: 0 0 20px;
+  color: var(--vs-color-dark-green);
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .guidelines-content ul {
   padding-left: 20px;
 }
@@ -100,6 +108,15 @@
   font-weight: var(--vs-weight-semibold);
   font-size: 20px;
   line-height: var(--vs-leading-tight);
+}
+
+.vs-layout--patron .guidelines-content__title {
+  margin: 0 0 var(--vs-space-5);
+  color: var(--vs-color-deep-green);
+  font-family: var(--vs-font-display);
+  font-size: 28px;
+  line-height: var(--vs-leading-tight);
+  text-align: center;
 }
 
 .vs-layout--patron .guidelines-content p,

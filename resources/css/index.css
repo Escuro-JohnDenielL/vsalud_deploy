@@ -66,7 +66,7 @@ body.landing-page { margin: 0; overflow-x: hidden; background: var(--landing-bei
 .landing-venues .container, .landing-reviews .container { position: relative; z-index: 1; display: block; width: min(92%, 1200px); max-width: 1200px; margin: 0 auto; padding: 0; }
 .landing-venues .container { width: min(92%, 1560px); max-width: 1560px; }
 .landing-section-heading { max-width: 740px; margin: 0 auto 34px; text-align: center; }
-.landing-section-heading h2 { margin: 12px 0; color: var(--landing-deep); font-family: var(--landing-display); font-size: clamp(36px, 5vw, 56px); font-weight: 600; line-height: 1; }
+.landing-section-heading h2 { margin: 12px 0; color: var(--landing-deep); font-family: var(--landing-display); font-size: clamp(36px, 5vw, 56px); font-weight: 600; line-height: 1; text-wrap: balance; }
 .landing-section-heading h2 em { color: var(--landing-emerald); }
 .landing-section-heading p { margin: 0 auto; color: var(--landing-muted); font-size: 15px; line-height: 1.7; }
 .landing-venue-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; gap: 18px; }
@@ -85,15 +85,31 @@ body.landing-page { margin: 0; overflow-x: hidden; background: var(--landing-bei
 .landing-venue-card__rating { display: flex; min-height: 35px; align-items: center; gap: 9px; margin: 8px 0 2px; }
 .landing-venue-card__stars { display: inline-flex; align-items: center; gap: 2px; color: #c99a24; font-size: 20px; line-height: 1; letter-spacing: .02em; }
 .landing-venue-card__stars .is-empty { color: #b9b7a8; }
+/* Half star: a grey star with a gold left half painted over it. */
+.landing-venue-card__stars .is-half { position: relative; color: #b9b7a8; }
+.landing-venue-card__stars .is-half::before { position: absolute; top: 0; left: 0; width: 50%; overflow: hidden; color: #c99a24; content: "★"; }
 .landing-venue-card__rating-count { color: var(--landing-muted); font-size: 11px; font-weight: 600; }
 .landing-venue-card__cta { display: inline-flex; width: 100%; min-height: 44px; align-items: center; justify-content: center; margin-top: auto; padding: 10px 12px; border-radius: 999px; background: var(--landing-emerald); color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; transition: background .2s ease, box-shadow .2s ease; }
 .landing-venue-card__cta:hover { background: var(--landing-deep); box-shadow: 0 5px 14px rgba(0,76,58,.18); color: #fff; }
-.landing-review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 18px; margin: 0 0 28px; text-align: left; }
-.landing-review-card { padding: 22px; border: 1px solid rgba(0,76,58,.12); border-radius: 18px; background: #fff; box-shadow: 0 8px 22px rgba(0,76,58,.06); }
+/* Centered flex grid: a short last row (e.g. 6 reviews in a 4-up layout) is
+   centred instead of hugging the left. The basis keeps every card the same
+   width, so nothing stretches to fill the row. */
+.landing-review-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin: 0 0 28px; text-align: left; }
+.landing-review-card { flex: 0 1 calc((100% - 54px) / 4); min-width: 0; padding: 22px; border: 1px solid rgba(0,76,58,.12); border-radius: 18px; background: #fff; box-shadow: 0 8px 22px rgba(0,76,58,.06); }
+@media (max-width: 1234.98px) {
+  .landing-review-card { flex-basis: calc((100% - 36px) / 3); }
+}
+@media (max-width: 922.98px) {
+  .landing-review-card { flex-basis: calc((100% - 18px) / 2); }
+}
+@media (max-width: 605.98px) {
+  .landing-review-card { flex-basis: 100%; }
+}
 .landing-review-card__rating { margin: 0 0 12px; color: var(--landing-emerald); font-size: 13px; font-weight: 700; }
 .landing-review-card blockquote { margin: 0 0 18px; color: var(--landing-deep); font-size: 14px; line-height: 1.7; }
 .landing-review-card__byline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: var(--landing-deep); font-size: 12px; }
 .landing-review-card__byline span { color: var(--landing-emerald); font-size: 10px; font-weight: 600; }
+.landing-review-card__meta { margin: 6px 0 0; color: var(--landing-muted); font-size: 11px; letter-spacing: .02em; }
 .landing-empty-state { max-width: 650px; margin: 0 auto; padding: 20px; border: 1px dashed rgba(0,76,58,.24); border-radius: 16px; color: var(--landing-muted); text-align: center; }
 @media (max-width: 1199.98px) {
   .landing-venue-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }

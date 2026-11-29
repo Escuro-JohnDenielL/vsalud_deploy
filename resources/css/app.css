@@ -71,11 +71,13 @@ body {
   line-height: 1.6;
 }
 
-body.vs-layout--patron {
+/* Same low-opacity venue backdrop on both signed-in surfaces. */
+body.vs-layout--patron,
+body.vs-layout--admin {
   background-color: var(--vs-color-page-bg);
   background-image:
     linear-gradient(rgba(250, 248, 239, 0.94), rgba(250, 248, 239, 0.94)),
-    var(--patron-backdrop-image);
+    var(--vs-backdrop-image, none);
   background-position: center top;
   background-size: cover;
   background-attachment: fixed;
@@ -1445,6 +1447,9 @@ body.vs-layout--admin :is(.vs-admin-dashboard__edit-modal, .vs-admin-dashboard__
 .vs-layout--admin .vs-admin-nav > .vs-admin-nav__links {
   flex: 1;
   min-width: 0;
+  /* Centre each item in the bar, so icon+label links share the account
+     avatar's vertical centre instead of sitting a few pixels above it. */
+  align-items: center;
   justify-content: flex-start;
   flex-wrap: nowrap;
   gap: var(--vs-space-1);

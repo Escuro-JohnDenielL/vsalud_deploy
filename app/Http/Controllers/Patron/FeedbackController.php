@@ -11,8 +11,9 @@ use App\Support\FeedbackInput;
 use App\Support\PatronAudit;
 use App\Support\SecurityLog;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class FeedbackController extends Controller
 {
@@ -123,7 +124,7 @@ class FeedbackController extends Controller
 
             Review::create([
                 'inquiry_id' => $inquiry->inquiry_id,
-                'display_name' => 'Verified patron',
+                'display_name' => $this->publicDisplayName($inquiry->patron->name),
                 'rating' => $validated['review_rating'],
                 'message' => $validated['review_message'],
             ]);
@@ -153,7 +154,18 @@ class FeedbackController extends Controller
             $inquiry->inquiry_id
         );
 
-        return redirect()->back()->with('success', 'Thank you for sharing your verified review!');
+        return redirect()->back()->with('success', 'Thank you for sharing your review! It will appear on the site once approved.');
+    }
+
+    /**
+     * Publish the first name only: enough for a review to read like a real
+     * guest wrote it, without exposing the patron's full name.
+     */
+    private function publicDisplayName(?string $name): string
+    {
+        $firstName = Str::of((string) $name)->squish()->explode(' ')->first();
+
+        return $firstName !== '' ? Str::limit($firstName, 100, '') : 'Verified patron';
     }
 
     /**

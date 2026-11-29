@@ -1,6 +1,7 @@
 @extends('layouts.patron')
 
-@section('title', 'Patron Home')
+@section('title', 'Packages and Venue Rates | Villa Salud Catering')
+@section('meta_description', 'Compare Villa Salud Catering packages, inclusions and venue rental estimates, then reserve a venue online.')
 
 @push('styles')
     @vite('resources/css/patron/home.css')

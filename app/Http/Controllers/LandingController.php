@@ -25,6 +25,7 @@ class LandingController extends Controller
             ->keyBy('venue');
 
         $reviews = Review::approved()
+            ->with('inquiry')
             ->latest()
             ->limit(6)
             ->get();

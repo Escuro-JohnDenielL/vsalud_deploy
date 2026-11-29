@@ -55,6 +55,36 @@ class CheckPagePermission
         'admin.audit-logs'        => 'audit-logs',
         'admin.audit-logs.export' => 'audit-logs',
         'admin.audit-logs.show'   => 'audit-logs',
+        // Availability calendar writes: restricted to admins who may manage reservations
+        'admin.availability.index'           => 'reservations',
+        'admin.availability.toggle'          => 'reservations',
+        'admin.availability.remove-override' => 'reservations',
+        // Reservation sub-routes (detail, total, status, delete, AI brief)
+        'admin.reservations.show'     => 'reservations',
+        'admin.reservations.total'    => 'reservations',
+        'admin.reservations.status'   => 'reservations',
+        'admin.reservations.delete'   => 'reservations',
+        'admin.reservations.ai-brief' => 'reservations',
+        // Reports data endpoint used by the dashboard charts
+        'admin.report.data'       => 'reports',
+        // Payment logs, receipts and status changes
+        'admin.payment-logs'      => 'payment-logs',
+        'admin.receipts.show'     => 'payment-logs',
+        'admin.payments.status'   => 'payment-logs',
+        // Cancellation requests
+        'admin.cancellations'         => 'cancellations',
+        'admin.cancellations.approve' => 'cancellations',
+        'admin.cancellations.deny'    => 'cancellations',
+        // Incident logs
+        'admin.incident-logs'         => 'incident-logs',
+        'admin.incident-logs.store'   => 'incident-logs',
+        'admin.incident-logs.show'    => 'incident-logs',
+        'admin.incident-logs.update'  => 'incident-logs',
+        'admin.incident-logs.destroy' => 'incident-logs',
+        // Payment settings keep their own slug: mapping them to payment-logs
+        // would let the View Only preset rewrite the payment QR codes.
+        'admin.payment-settings'        => 'payment-settings',
+        'admin.payment-settings.update' => 'payment-settings',
     ];
 
     public function handle(Request $request, Closure $next): Response

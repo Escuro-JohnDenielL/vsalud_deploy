@@ -1,6 +1,7 @@
 @extends('layouts.patron')
 
-@section('title', 'Feedback')
+@section('title', 'Reviews and Feedback | Villa Salud Catering')
+@section('meta_description', 'Leave a verified review of your completed Villa Salud event, or send us general feedback about your experience.')
 
 @push('styles')
 @vite('resources/css/patron/feedback.css')

@@ -1,19 +1,22 @@
 @extends('layouts.patron')
 
-@section('title', 'Villa Salud Catering - Guidelines')
+@section('title', 'Guidelines and Contact Details | Villa Salud Catering')
+@section('meta_description', 'Reservation and payment policy, cancellation charges, pool rental terms and contact details for Villa Salud Catering Services.')
 
 @push('styles')
     @vite(['resources/css/patron/guidelines.css'])
 @endpush
 
 @section('content')
-<main class="guidelines-content">
+<div class="guidelines-content">
+    <h1 class="guidelines-content__title">Guidelines</h1>
+
     <section>
         <h2>Contact Information</h2>
         <p>
-            Facebook: <a href="https://www.facebook.com/villasaludcatering" target="_blank">Villa Salud Catering Services</a><br>
+            Facebook: <a href="https://www.facebook.com/villasaludcatering" target="_blank" rel="noopener noreferrer">Villa Salud Catering Services</a><br>
             Email: <a href="mailto:villasaludcateringservices@gmail.com">villasaludcateringservices@gmail.com</a><br>
-            Instagram: <a href="https://www.instagram.com/villasaludcatering?igsh=aDQ0bGQ4eW9pczlv" target="_blank">@villasaludcatering (IG)</a><br>
+            Instagram: <a href="https://www.instagram.com/villasaludcatering?igsh=aDQ0bGQ4eW9pczlv" target="_blank" rel="noopener noreferrer">@villasaludcatering (IG)</a><br>
             Office Tel: 8837-68-01 / 8776-68-67<br>
             Tele-fax: 8856-21-81<br>
             Office CP: 0928-492-5493 / 0906-223-6120<br>
@@ -118,7 +121,7 @@
         <h2>Force Majeure Clause</h2>
         <p>Villa Salud is not liable for performance failures caused by uncontrollable events (e.g., natural disasters, war, governmental regulations). In such cases, Villa Salud reserves the right to provide alternative accommodations or menus as fulfillment of the contract.</p>
     </section>
-</main>
+</div>
 
 @push('scripts')
 <script>

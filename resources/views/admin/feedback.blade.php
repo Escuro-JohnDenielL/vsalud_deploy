@@ -22,7 +22,7 @@
                         <tbody>
                             @forelse ($reviews as $review)
                                 <tr class="vs-table__row">
-                                    <td>Verified patron</td>
+                                    <td>{{ $review->display_name ?: 'Verified patron' }}</td>
                                     <td>{{ $review->rating }} / 5</td>
                                     <td>{{ \Illuminate\Support\Str::limit($review->message, 140) }}</td>
                                     <td>{{ $review->is_approved ? 'Published' : 'Pending approval' }}</td>

@@ -7,6 +7,17 @@
   max-width: none;
 }
 
+/* Keep the package deck centred in the space below the nav whenever it is
+   shorter than the viewport, instead of leaving a blank strip at the bottom.
+   Taller content keeps its normal top-aligned flow and just scrolls. */
+.vs-layout--admin .admin-content > .vs-admin-dashboard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - var(--navbar-height) - 72px);
+  min-height: calc(100dvh - var(--navbar-height) - 72px);
+}
+
 .vs-admin-dashboard .packages-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

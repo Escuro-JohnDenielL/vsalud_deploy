@@ -18,7 +18,7 @@
     @stack('styles')
 </head>
 
-<body class="vs-layout--admin">
+<body class="vs-layout--admin" style="--vs-backdrop-image: url('{{ asset('images/background_picture.jpeg') }}')">
 
     {{-- Floating site-home-btn intentionally removed; logout now lives in the account menu. --}}
 

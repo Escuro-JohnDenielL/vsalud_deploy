@@ -3,9 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Villa Salud Catering booking and reservation system.">
-    <title>Villa Salud | Booking and Reservation</title>
+    <meta name="description" content="Villa Salud Catering is an events venue in Taguig City for weddings, birthdays, christenings and corporate celebrations. Browse venues and packages, then book online.">
+    <title>Villa Salud Catering | Events Venue and Online Booking in Taguig</title>
+    <link rel="canonical" href="{{ url('/') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/vs_logo.png') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Villa Salud Catering">
+    <meta property="og:title" content="Villa Salud Catering | Events Venue and Online Booking">
+    <meta property="og:description" content="Weddings, birthdays, christenings and corporate events in Taguig City. Browse venues and packages, then book online.">
+    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:image" content="{{ asset('images/background_picture.jpeg') }}">
+    <meta property="og:image:alt" content="A decorated reception setup at Villa Salud Catering">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Villa Salud Catering | Events Venue and Online Booking">
+    <meta name="twitter:description" content="Weddings, birthdays, christenings and corporate events in Taguig City. Browse venues and packages, then book online.">
+    <meta name="twitter:image" content="{{ asset('images/background_picture.jpeg') }}">
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'EventVenue',
+            'name' => 'Villa Salud Catering Services',
+            'url' => url('/'),
+            'image' => asset('images/background_picture.jpeg'),
+            'description' => 'Events venue and caterer in Taguig City for weddings, birthdays, christenings and corporate celebrations.',
+            'email' => config('villasalud.contact.email'),
+            'telephone' => config('villasalud.contact.phone'),
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => '#229 MLQ St., Purok 3, New Lower Bicutan',
+                'addressLocality' => 'Taguig City',
+                'addressRegion' => 'Metro Manila',
+                'addressCountry' => 'PH',
+            ],
+            'openingHours' => 'Mo-Su 09:00-18:00',
+            'sameAs' => array_values(array_filter([
+                config('villasalud.social.facebook'),
+                config('villasalud.social.instagram'),
+            ])),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
@@ -85,7 +121,20 @@
                                 $hasCover = (bool) $cover;
                                 $venueRating = $venueRatings->get($venue->name);
                                 $ratingValue = $venueRating ? (float) $venueRating->average_rating : null;
-                                $filledStars = $ratingValue !== null ? (int) round($ratingValue) : 0;
+                                $filledStars = $ratingValue !== null ? (int) floor($ratingValue) : 0;
+                                $hasHalfStar = false;
+
+                                // A 4.8 average should not look like a perfect 5.0:
+                                // round only at .75 and up, otherwise show a half star.
+                                if ($ratingValue !== null) {
+                                    $fraction = $ratingValue - $filledStars;
+
+                                    if ($fraction >= 0.75) {
+                                        $filledStars++;
+                                    } elseif ($fraction >= 0.25) {
+                                        $hasHalfStar = true;
+                                    }
+                                }
                             @endphp
                             <article class="landing-venue-card" @if ($hasCover) data-venue-image="{{ $cover->url() }}" @endif>
                                 <div class="landing-venue-card__image">
@@ -107,14 +156,22 @@
                                             <span>Up to {{ number_format($venue->capacity) }} guests</span>
                                         @endif
                                     </div>
-                                    <div class="landing-venue-card__rating" role="img" aria-label="{{ $ratingValue !== null ? number_format($ratingValue, 1) . ' out of 5 stars from ' . $venueRating->review_count . ' reviews' : 'No ratings yet' }}">
+                                    <div class="landing-venue-card__rating" role="img" aria-label="{{ $ratingValue !== null ? number_format($ratingValue, 1) . ' out of 5 stars from ' . $venueRating->review_count . ' ' . \Illuminate\Support\Str::plural('review', $venueRating->review_count) : 'No reviews yet' }}">
                                         <span class="landing-venue-card__stars" aria-hidden="true">
                                             @for ($star = 1; $star <= 5; $star++)
-                                                <span class="{{ $star <= $filledStars ? 'is-filled' : 'is-empty' }}">{{ $star <= $filledStars ? '★' : '☆' }}</span>
+                                                @if ($star <= $filledStars)
+                                                    <span class="is-filled">★</span>
+                                                @elseif ($hasHalfStar && $star === $filledStars + 1)
+                                                    <span class="is-half">★</span>
+                                                @else
+                                                    <span class="is-empty">☆</span>
+                                                @endif
                                             @endfor
                                         </span>
                                         @if ($ratingValue !== null)
-                                            <span class="landing-venue-card__rating-count">{{ number_format($ratingValue, 1) }} · {{ $venueRating->review_count }}</span>
+                                            <span class="landing-venue-card__rating-count">{{ number_format($ratingValue, 1) }} ({{ $venueRating->review_count }} {{ \Illuminate\Support\Str::plural('review', $venueRating->review_count) }})</span>
+                                        @else
+                                            <span class="landing-venue-card__rating-count">No reviews yet</span>
                                         @endif
                                     </div>
                                     <p class="landing-venue-card__description">{{ $venue->description ?: 'A welcoming setting for your next celebration.' }}</p>
@@ -144,20 +201,41 @@
                 @if ($reviews->isNotEmpty())
                     <div class="landing-review-grid">
                         @foreach ($reviews as $review)
+                            @php
+                                $reviewInquiry = $review->inquiry;
+
+                                // "Others" stores the typed-in value in a separate
+                                // column, so fall back to it before hiding the label.
+                                $reviewVenue = $reviewInquiry?->venue === 'Others'
+                                    ? $reviewInquiry?->other_venue
+                                    : $reviewInquiry?->venue;
+                                $reviewEvent = $reviewInquiry?->event_type === 'Others'
+                                    ? $reviewInquiry?->other_event_type
+                                    : $reviewInquiry?->event_type;
+
+                                $reviewMeta = collect([
+                                    $reviewVenue,
+                                    $reviewEvent,
+                                    $reviewInquiry?->date?->format('F Y'),
+                                ])->filter()->implode(' · ');
+                            @endphp
                             <article class="landing-review-card">
                                 <p class="landing-review-card__rating" aria-label="{{ $review->rating }} out of 5 stars">{{ $review->rating }} / 5</p>
                                 <blockquote>{{ $review->message }}</blockquote>
                                 <p class="landing-review-card__byline">
-                                    <strong>Verified patron</strong>
+                                    <strong>{{ $review->display_name ?: 'Verified patron' }}</strong>
                                     <span>Completed booking</span>
                                 </p>
+                                @if ($reviewMeta)
+                                    <p class="landing-review-card__meta">{{ $reviewMeta }}</p>
+                                @endif
                             </article>
                         @endforeach
                     </div>
                 @else
-                    <p class="landing-empty-state">No verified reviews yet. After a completed event, patrons can share their experience.</p>
+                    <p class="landing-empty-state">Our first verified reviews are on the way. Every review here comes from a patron whose event we completed &mdash; no anonymous or incentivized reviews.</p>
                 @endif
-                <a class="landing-outline-link" href="{{ route('patron.feedback') }}#reviewForm">Leave a verified review</a>
+                <a class="landing-outline-link" href="{{ route('patron.feedback') }}#reviewForm">Had your event with us? Write a review</a>
             </div>
         </section>
 

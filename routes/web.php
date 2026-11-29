@@ -119,9 +119,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'auth.session'
 
     // Packages on Admin homepage
     Route::get('/packages', [PackageController::class, 'index']);
-    Route::post('/packages', [PackageController::class, 'store'])->name('admin.packages.store');
+    Route::post('/packages', [PackageController::class, 'store'])->name('packages.store');
     Route::put('/packages/{package}', [PackageController::class, 'update']);
-    Route::delete('/packages/{package}', [PackageController::class, 'destroy'])->name('admin.packages.destroy');
+    Route::delete('/packages/{package}', [PackageController::class, 'destroy'])->name('packages.destroy');
 
     // Venue galleries. Photos live on the venue (one copy) and are reused by
     // every package bound to it — packages never store villa photos.
@@ -302,6 +302,11 @@ Route::get('/calendar/availability', function () {
 
 // Landing Page
 Route::get('/', LandingController::class)->name('landing');
+
+// Search engine metadata. Both are generated per request so the sitemap and
+// robots.txt always use the host the site is deployed on.
+Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots'])->name('seo.robots');
 
 // IT Management (super_admin only — inside admin guard)
 Route::prefix('admin/it')->name('admin.it.')->middleware(['auth:admin', 'role.admin:super_admin'])->group(function () {
