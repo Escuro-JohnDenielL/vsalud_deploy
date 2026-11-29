@@ -21,11 +21,7 @@
                 <p class="agreement-consent-error" role="alert">{{ session('consent_error') }}</p>
             @endif
 
-            <section class="agreement-privacy">
-                <h3>Data Privacy Act Summary</h3>
-                <p>We collect your name, email, phone number, event details and payment receipts to process your booking and payments. Villa Salud administrators can see this information. It is kept as stated in the full notice.</p>
-                <p><a href="{{ route('patron.privacy') }}" target="_blank" rel="noopener noreferrer">Read the full Data Privacy Notice</a></p>
-            </section>
+            <x-data-privacy-consent form="reservation" id="dpaConsent" />
 
             <section>
                 <h3>Reservation & Payment Policy</h3>
@@ -230,7 +226,7 @@
                 <button id="joinWaitlistBtn" class="vs-inline-waitlist-button">
                     Join Waitlist
                 </button>
-                <x-privacy-note />
+                <x-data-privacy-consent form="waitlist" id="waitlistConsent" />
             </div>
         </div>
     </div>

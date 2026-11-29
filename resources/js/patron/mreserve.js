@@ -294,6 +294,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const shouldShowAgreement = !window.guestAgreementAccepted;
 
+        // The DPA checkbox is unchecked by default and the server refuses the
+        // booking without it, so the button only unlocks when the notice has
+        // been read to the end AND the patron ticked it.
+        const dpaConsent = document.getElementById("dpaConsent");
+        const refreshAgreeState = function () {
+            agreeButton.disabled = !(hasScrolledToBottom && !!dpaConsent?.checked);
+        };
+
+        dpaConsent?.addEventListener("change", refreshAgreeState);
+        refreshAgreeState();
+
         if (shouldShowAgreement) {
             setTimeout(showAgreement, 100);
         } else {
@@ -309,7 +320,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const { scrollHeight, clientHeight } = agreementContent;
             if (scrollHeight <= clientHeight + 10) {
                 hasScrolledToBottom = true;
-                agreeButton.disabled = false;
+                refreshAgreeState();
             }
         }, 300);
 
@@ -317,7 +328,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const { scrollTop, scrollHeight, clientHeight } = agreementContent;
             if (scrollTop + clientHeight >= scrollHeight - 10) {
                 hasScrolledToBottom = true;
-                agreeButton.disabled = false;
+                refreshAgreeState();
             }
         });
 
@@ -328,9 +339,13 @@ document.addEventListener("DOMContentLoaded", function () {
         reopenAgreement?.addEventListener("click", showAgreement);
 
         agreeButton.addEventListener("click", () => {
-            if (!hasScrolledToBottom) return;
+            if (!hasScrolledToBottom || !dpaConsent?.checked) return;
 
             const resetLoading = window.vsSetButtonLoading(agreeButton, "Saving...");
+            const noticeVersion =
+                document.querySelector(
+                    '#agreementModal input[name="data_privacy_notice_version"]'
+                )?.value || "";
             fetch(window.agreeUrl, {
                 method: "POST",
                 headers: {
@@ -342,13 +357,19 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Content-Type": "application/json",
                 },
                 credentials: "same-origin",
-                body: JSON.stringify({ accepted: true }),
+                body: JSON.stringify({ accepted: true, notice_version: noticeVersion }),
             })
                 .then((response) => response.json())
                 .then((data) => {
                     if (data.success) {
                         window.guestAgreementAccepted = true;
                         hideAgreement(true);
+                    } else {
+                        window.vsNotify?.(
+                            data.message ||
+                                "Please reload the page and read the current privacy notice.",
+                            "error"
+                        );
                     }
                 })
                 .catch((error) => {
@@ -631,6 +652,22 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        const waitlistConsent = document.getElementById("waitlistConsent");
+        if (!waitlistConsent?.checked) {
+            msgEl.textContent =
+                "Please read and agree to the Data Privacy Act notice before joining the waitlist.";
+            msgEl.classList.remove("vs-state--neutral");
+            msgEl.classList.add("vs-state--error");
+            msgEl.style.display = "block";
+            waitlistConsent?.focus();
+            return;
+        }
+
+        const waitlistNoticeVersion =
+            waitlistConsent
+                .closest(".vs-consent")
+                ?.querySelector('input[name="data_privacy_notice_version"]')?.value || "";
+
         msgEl.textContent = "Joining waitlist...";
         msgEl.classList.remove("vs-state--error");
         msgEl.classList.add("vs-state--neutral");
@@ -648,6 +685,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 patron_name: name,
                 patron_email: email,
                 date: selectedUnavailableDate,
+                data_privacy_consent: true,
+                data_privacy_notice_version: waitlistNoticeVersion,
             }),
         })
             .then((res) => res.json())

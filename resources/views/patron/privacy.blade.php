@@ -27,6 +27,13 @@
                 <strong>Data Privacy Act of 2012 (Republic Act No. 10173)</strong> and its
                 Implementing Rules and Regulations.
             </p>
+            <p class="privacy-document__meta">
+                Notice version <strong>{{ \App\Support\ConsentNotice::version() }}</strong>
+                @php($noticeEffective = \App\Support\ConsentNotice::effectiveDate())
+                @if ($noticeEffective !== '')
+                    &middot; effective {{ $noticeEffective }}
+                @endif
+            </p>
 
             <h2>When this notice applies</h2>
             <p>
@@ -36,26 +43,39 @@
                 venue photos, rates, and guidelines does not collect personal information.
             </p>
 
-            <h2>What we collect and why</h2>
+            <h2>What we collect</h2>
             <p>
-                We collect the personal information you provide through this system &mdash; such as
-                your name, contact number, email address, event and reservation details, and payment
-                information &mdash; for the legitimate purpose of processing your inquiries, bookings,
-                reservations, and other related services.
+                When you submit a form on this system, we collect only what that form asks for:
             </p>
+            <ul>
+                @foreach (\App\Support\ConsentNotice::dataCollected() as $item)
+                    <li>{{ $item }}</li>
+                @endforeach
+            </ul>
 
-            <h2>How we protect your data</h2>
-            <p>
-                Your information is stored securely and is accessed only by authorized personnel. We
-                do not sell or share your personal information with third parties without your
-                consent, except when required or permitted by law.
-            </p>
+            <h2>Why we collect it</h2>
+            <p>Every form states its purpose next to the consent checkbox. In summary:</p>
+            <ul>
+                @foreach (\App\Support\ConsentNotice::knownForms() as $formKey)
+                    <li>
+                        <strong>{{ \App\Support\ConsentNotice::label($formKey) }}:</strong>
+                        {{ lcfirst(\App\Support\ConsentNotice::purpose($formKey)) }}
+                    </li>
+                @endforeach
+            </ul>
+
+            <h2>How it is stored and used</h2>
+            <p>{{ \App\Support\ConsentNotice::storage() }}</p>
+
+            <h2>Who can access it</h2>
+            <p>{{ \App\Support\ConsentNotice::access() }}</p>
 
             <h2>How long we keep it</h2>
+            <p>{{ \App\Support\ConsentNotice::retention() }}</p>
             <p>
-                Reservation, payment, and feedback records are retained for as long as needed to
-                service your booking and to meet the company's accounting and legal obligations. After
-                that period they are archived or securely disposed of.
+                Each consent is recorded with the date and time it was given, the notice version
+                shown, and the IP address and browser user-agent of the device that gave it. After
+                the retention period the consent record is deleted.
             </p>
 
             <h2>Your rights</h2>

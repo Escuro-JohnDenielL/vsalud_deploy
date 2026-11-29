@@ -97,6 +97,21 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        const consentBox = document.getElementById("bookingLookupConsent");
+        if (!consentBox?.checked) {
+            window.vsNotify(
+                "Please read and agree to the Data Privacy Act notice before looking up your booking.",
+                "warning"
+            );
+            consentBox?.focus();
+            return;
+        }
+
+        const noticeVersion =
+            consentBox
+                .closest(".vs-consent")
+                ?.querySelector('input[name="data_privacy_notice_version"]')?.value || "";
+
         const csrf = document.querySelector('input[name="_token"]').value;
         const resetLoading = window.vsSetButtonLoading(
             form.querySelector('[type="submit"]'),
@@ -110,7 +125,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Content-Type": "application/json",
                     "X-CSRF-TOKEN": csrf,
                 },
-                body: JSON.stringify({ reservation_code: code, email: email }),
+                body: JSON.stringify({
+                    reservation_code: code,
+                    email: email,
+                    data_privacy_consent: true,
+                    data_privacy_notice_version: noticeVersion,
+                }),
             });
 
             // Rate limited by throttle:20,1 on the lookup route. The throttle

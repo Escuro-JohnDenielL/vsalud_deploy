@@ -7,8 +7,11 @@ use App\Models\Inquiry;
 use App\Models\Reservation;
 use App\Models\CancellationRequest;
 use App\Rules\EmailAddress;
+use App\Support\ConsentGate;
+use App\Support\ConsentNotice;
 use App\Support\IdentityMatch;
 use App\Support\PatronAudit;
+use App\Support\SecurityLog;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -43,6 +46,15 @@ class CancellationController extends Controller
      */
     public function lookup(Request $request)
     {
+        if (! ConsentGate::formAccepted($request)) {
+            SecurityLog::consentMissing('cancel-reservation.lookup');
+
+            return response()->json([
+                'success' => false,
+                'message' => ConsentGate::MESSAGE,
+            ], 403);
+        }
+
         $validated = $request->validate([
             'tracking_code' => 'required|string|max:32',
             'email'         => ['required', 'string', 'max:254', new EmailAddress()],
@@ -69,6 +81,15 @@ class CancellationController extends Controller
         }
 
         ['inquiry' => $inquiry, 'reservation' => $reservation] = $owned;
+
+        // Ownership is proven, so this lookup is a real act on the patron's own
+        // data. Record the consent that was given for it; a failed lookup stays
+        // out of the table on purpose.
+        ConsentGate::record($request, ConsentNotice::FORM_CANCELLATION_LOOKUP, [
+            'patron_id' => $inquiry->patron_id,
+            'inquiry_id' => $inquiry->inquiry_id,
+            'subject_email' => $validated['email'],
+        ]);
 
         if (! $reservation) {
             return response()->json([
@@ -117,6 +138,15 @@ class CancellationController extends Controller
      */
     public function submit(Request $request)
     {
+        if (! ConsentGate::formAccepted($request)) {
+            SecurityLog::consentMissing('cancel-reservation.submit');
+
+            return response()->json([
+                'success' => false,
+                'message' => ConsentGate::MESSAGE,
+            ], 403);
+        }
+
         $validated = $request->validate([
             'tracking_code' => 'required|string|max:32',
             'patron_email'  => ['required', 'string', 'max:254', new EmailAddress()],
@@ -169,6 +199,12 @@ class CancellationController extends Controller
                 $inquiry->inquiry_id,
                 $reservation->reserve_id
             );
+
+            ConsentGate::record($request, ConsentNotice::FORM_CANCELLATION, [
+                'patron_id' => $inquiry->patron_id,
+                'inquiry_id' => $inquiry->inquiry_id,
+                'subject_email' => $validated['patron_email'],
+            ]);
 
             return response()->json([
                 'success' => true,

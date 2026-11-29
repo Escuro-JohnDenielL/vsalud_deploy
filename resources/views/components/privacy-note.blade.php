@@ -1,8 +1,10 @@
 {{--
-    Informational privacy line for the forms that collect personal data. It
-    does not gate the form and does not set the consent flag; the reservation
-    form keeps its own agreement gate. The link opens the standalone notice,
-    which is informational only.
+    Informational privacy line for read-only pages that do not store anything.
+
+    Forms that collect personal data use <x-data-privacy-consent>, whose
+    unchecked-by-default checkbox is enforced on the server. This component is
+    only for places where nothing is stored (standalone notes, static pages), so
+    it must never be used as the only consent mechanism on a form.
 --}}
 @props(['text' => 'We collect your personal data to process your request.'])
 

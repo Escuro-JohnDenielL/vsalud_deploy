@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Patron;
 
 use App\Http\Controllers\Controller;
+use App\Support\ConsentGate;
+use App\Support\ConsentNotice;
 use App\Support\FeedbackInput;
 use App\Support\IdentityMatch;
 use App\Support\PatronAudit;
+use App\Support\SecurityLog;
 use App\Support\TrackingCode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -104,6 +107,18 @@ class PaymentController extends Controller
 
     public function store(Request $request)
     {
+        // A receipt carries a name, an email address and an image of the
+        // patron's payment. Nothing is read, validated, stored or rate-counted
+        // before the Data Privacy Act consent arrives with the same request.
+        if (! ConsentGate::formAccepted($request)) {
+            SecurityLog::consentMissing('payment.store');
+
+            return response()->json([
+                'success' => false,
+                'message' => ConsentGate::MESSAGE,
+            ], 403);
+        }
+
         // Clean before validating: control characters are stripped from the
         // name first, so they cannot be used to pad a value past the length
         // limit or to hide a blank name inside a "present" string.
@@ -235,6 +250,13 @@ class PaymentController extends Controller
             'payment receipt uploaded for reservation #' . $inquiry->inquiry_id,
             $inquiry->inquiry_id
         );
+
+        ConsentGate::record($request, ConsentNotice::FORM_PAYMENT, [
+            'patron_id' => $inquiry->patron_id,
+            'inquiry_id' => $inquiry->inquiry_id,
+            'payment_id' => $payment->payment_id,
+            'subject_email' => $validated['email'],
+        ]);
 
         return response()->json([
             'success' => true,

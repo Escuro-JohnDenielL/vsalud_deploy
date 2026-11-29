@@ -23,6 +23,27 @@ document.addEventListener("DOMContentLoaded", () => {
         })[char]);
     }
 
+    // Data Privacy Act consent: the checkbox is unchecked by default, so every
+    // request that sends personal data has to carry it explicitly.
+    function consentFor(id) {
+        const box = document.getElementById(id);
+        if (!box || !box.checked) {
+            return { ok: false, version: "" };
+        }
+
+        return {
+            ok: true,
+            version:
+                box
+                    .closest(".vs-consent")
+                    ?.querySelector('input[name="data_privacy_notice_version"]')
+                    ?.value || "",
+        };
+    }
+
+    const CONSENT_MESSAGE =
+        "Please read and agree to the Data Privacy Act notice before continuing.";
+
     // Mirror vs_date(): "Aug 25, 2026"
     function formatDate(value) {
         if (!value) return "None";
@@ -75,6 +96,12 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        const consent = consentFor("cancellationLookupConsent");
+        if (!consent.ok) {
+            showMessage(CONSENT_MESSAGE, "error");
+            return;
+        }
+
         const csrf = document.querySelector('input[name="_token"]').value;
         const resetLoading = window.vsSetButtonLoading(
             lookupForm.querySelector('[type="submit"]'),
@@ -88,7 +115,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Content-Type": "application/json",
                     "X-CSRF-TOKEN": csrf,
                 },
-                body: JSON.stringify({ tracking_code: code, email: email }),
+                body: JSON.stringify({
+                    tracking_code: code,
+                    email: email,
+                    data_privacy_consent: true,
+                    data_privacy_notice_version: consent.version,
+                }),
             });
 
             const data = await response.json();
@@ -144,6 +176,12 @@ document.addEventListener("DOMContentLoaded", () => {
         closeConfirm();
         clearMessage();
 
+        const consent = consentFor("cancellationConsent");
+        if (!consent.ok) {
+            showMessage(CONSENT_MESSAGE, "error");
+            return;
+        }
+
         const reserveCode = document.getElementById("tracking_code").value.trim();
         const patronEmail = document.getElementById("lookup_email").value.trim();
         const reason = document.getElementById("reason").value.trim();
@@ -164,6 +202,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     tracking_code: reserveCode,
                     patron_email: patronEmail,
                     reason: reason,
+                    data_privacy_consent: true,
+                    data_privacy_notice_version: consent.version,
                 }),
             });
 

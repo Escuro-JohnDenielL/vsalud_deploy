@@ -23,9 +23,9 @@
                 <input class="vs-form-control" type="text" id="reservation_code" name="reservation_code" required />
             </div>
 
-            <button type="submit" class="view-details vs-btn vs-btn--primary">View Details</button>
+            <x-data-privacy-consent form="booking-lookup" id="bookingLookupConsent" />
 
-            <x-privacy-note text="We use the email address and reservation code you enter only to look up your booking." />
+            <button type="submit" class="view-details vs-btn vs-btn--primary">View Details</button>
         </form>
 
         <div id="reservationModal" class="vs-modal modal" style="display: none;">

@@ -22,9 +22,9 @@
                 <label for="lookup_email">Email Address:</label>
                 <input type="email" id="lookup_email" name="email" placeholder="The email used to book" required />
             </div>
+            <x-data-privacy-consent form="cancellation-lookup" id="cancellationLookupConsent" />
             <button type="submit" class="btn-lookup">Look Up Reservation</button>
         </form>
-        <x-privacy-note />
 
         {{-- Messages (appear above details when a reservation is found) --}}
         <div id="messageContainer"></div>
@@ -44,6 +44,8 @@
                         <label for="reason">Reason for Cancellation (optional):</label>
                         <textarea id="reason" name="reason" rows="4" placeholder="Tell us why you'd like to cancel..."></textarea>
                     </div>
+
+                    <x-data-privacy-consent form="cancellation" id="cancellationConsent" />
 
                     <button type="submit" class="btn-submit-cancel">Submit Cancellation Request</button>
                 </form>

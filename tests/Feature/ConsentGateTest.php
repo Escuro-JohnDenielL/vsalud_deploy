@@ -46,3 +46,25 @@ it('lets a consented patron and an admin past the gate', function () {
     expect(ConsentGate::required(false, false))->toBeTrue();
     expect(ConsentGate::required(false, null))->toBeTrue();
 });
+
+it('accepts a form consent only when the checkbox and the current version are both present', function () {
+    $current = \App\Support\ConsentNotice::version();
+
+    $checked = new \Illuminate\Http\Request([
+        \App\Support\ConsentGate::FIELD => '1',
+        \App\Support\ConsentGate::VERSION_FIELD => $current,
+    ]);
+
+    $unchecked = new \Illuminate\Http\Request([
+        \App\Support\ConsentGate::VERSION_FIELD => $current,
+    ]);
+
+    $staleVersion = new \Illuminate\Http\Request([
+        \App\Support\ConsentGate::FIELD => '1',
+        \App\Support\ConsentGate::VERSION_FIELD => 'dpa-2000-01',
+    ]);
+
+    expect(\App\Support\ConsentGate::formAccepted($checked))->toBeTrue()
+        ->and(\App\Support\ConsentGate::formAccepted($unchecked))->toBeFalse()
+        ->and(\App\Support\ConsentGate::formAccepted($staleVersion))->toBeFalse();
+});

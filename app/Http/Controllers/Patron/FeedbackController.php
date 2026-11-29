@@ -7,6 +7,8 @@ use App\Models\Feedback;
 use App\Models\Inquiry;
 use App\Models\Review;
 use App\Rules\EmailAddress;
+use App\Support\ConsentGate;
+use App\Support\ConsentNotice;
 use App\Support\FeedbackInput;
 use App\Support\PatronAudit;
 use App\Support\SecurityLog;
@@ -45,6 +47,17 @@ class FeedbackController extends Controller
                 ->withErrors(['message' => 'This form has expired. Please reload the page and try again.']);
         }
 
+        // Consent is evidence, so it is checked before anything is validated or
+        // stored. The message is keyed to the checkbox so the page can show it
+        // next to the field.
+        if (! ConsentGate::formAccepted($request)) {
+            SecurityLog::consentMissing('feedback.store');
+
+            return redirect()->back()
+                ->withInput($request->except(['hp_ref', 'form_started_at', '_token']))
+                ->withErrors([ConsentGate::FIELD => ConsentGate::MESSAGE]);
+        }
+
         // Strip control characters before validating, so a stray one from a
         // paste does not look like an attack, and so nothing but clean text is
         // ever stored. Newlines are kept in the message body only.
@@ -80,11 +93,23 @@ class FeedbackController extends Controller
             'feedback submitted'
         );
 
+        ConsentGate::record($request, ConsentNotice::FORM_FEEDBACK, [
+            'subject_email' => $validated['email'],
+        ]);
+
         return redirect()->back()->with('success', 'Thank you for your feedback!');
     }
 
     public function storeReview(Request $request)
     {
+        if (! ConsentGate::formAccepted($request)) {
+            SecurityLog::consentMissing('patron.reviews.store');
+
+            return redirect()->back()
+                ->withInput($request->except(['review_tracking_code', 'review_email']))
+                ->withErrors([ConsentGate::FIELD => ConsentGate::MESSAGE]);
+        }
+
         $request->merge([
             'review_tracking_code' => strtoupper(FeedbackInput::cleanLine((string) $request->input('review_tracking_code', ''))),
             'review_email' => strtolower(FeedbackInput::cleanLine((string) $request->input('review_email', ''))),
@@ -153,6 +178,12 @@ class FeedbackController extends Controller
             'verified review submitted',
             $inquiry->inquiry_id
         );
+
+        ConsentGate::record($request, ConsentNotice::FORM_REVIEW, [
+            'patron_id' => $inquiry->patron_id,
+            'inquiry_id' => $inquiry->inquiry_id,
+            'subject_email' => $validated['review_email'],
+        ]);
 
         return redirect()->back()->with('success', 'Thank you for sharing your review! It will appear on the site once approved.');
     }

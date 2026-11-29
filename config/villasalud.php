@@ -28,10 +28,22 @@ return [
     ],
 
     /*
-    | Version recorded on the patron inquiry audit entry as proof of which
-    | notice was agreed to. Change this when the notice text changes.
+    | Version recorded with every patron consent as proof of which notice was
+    | agreed to. Bump this whenever the text on /privacy changes: a page that
+    | still posts the old version is refused, so the patron re-consents.
     */
-    'privacy_notice_version' => 'dpa-2026-11',
+    'privacy_notice_version' => 'dpa-2026-12',
+
+    /* Date the current notice took effect, shown next to the version. */
+    'privacy_notice_effective_date' => '2026-12-01',
+
+    /*
+    | How long a consent record is kept before it can be pruned. Consent is the
+    | evidence that the processing was lawful, so it is kept for the life of the
+    | booking records it covers. Run `php artisan consent:prune` (or schedule it)
+    | to delete rows whose retention period has ended.
+    */
+    'consent_retention_months' => (int) env('CONSENT_RETENTION_MONTHS', 60),
 
     /*
     |--------------------------------------------------------------------------

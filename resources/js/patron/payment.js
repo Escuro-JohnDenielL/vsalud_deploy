@@ -21,6 +21,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const paymentMethodSelect = document.getElementById("paymentMethod");
     const reservationCode = document.getElementById("reservation_code");
     const receiptUpload = document.getElementById("receiptUpload");
+    const consentCheckbox = document.getElementById("paymentConsent");
+    const noticeVersionField = receiptForm?.querySelector(
+        'input[name="data_privacy_notice_version"]'
+    );
 
     // Error elements
     const fullNameError = document.getElementById("fullNameError");
@@ -230,12 +234,26 @@ document.addEventListener("DOMContentLoaded", function () {
         e.preventDefault();
 
         if (validateReceipt()) {
+            if (!consentCheckbox?.checked) {
+                window.vsNotify(
+                    "Please read and agree to the Data Privacy Act notice before submitting.",
+                    "error"
+                );
+                consentCheckbox?.focus();
+                return;
+            }
+
             const formData = new FormData();
             formData.append("full_name", fullNameInput.value.trim());
             formData.append("email", emailInput.value.trim());
             formData.append("payment_type", downpaymentTypeSelect.value);
             formData.append("payment_method", paymentMethodSelect.value);
             formData.append("reservation_code", reservationCode.value);
+            formData.append("data_privacy_consent", "1");
+            formData.append(
+                "data_privacy_notice_version",
+                noticeVersionField?.value || ""
+            );
             formData.append("receipt", receiptUpload.files[0]);
 
             // Disable UI

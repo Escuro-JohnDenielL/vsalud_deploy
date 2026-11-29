@@ -48,8 +48,9 @@
           <span class="error" role="alert">{{ $message }}</span>
         @enderror
 
+        <x-data-privacy-consent form="review" id="reviewConsent" />
+
         <button type="submit">Submit verified review</button>
-        <x-privacy-note text="Your tracking code and booking email are used only to verify the completed booking. They are not shown publicly." />
       </form>
     </section>
 
@@ -95,8 +96,9 @@
         <span class="error">{{ $message }}</span>
         @enderror
 
+        <x-data-privacy-consent form="feedback" id="feedbackConsent" />
+
         <button type="submit">Send Feedback</button>
-        <x-privacy-note />
       </form>
     </div>
 

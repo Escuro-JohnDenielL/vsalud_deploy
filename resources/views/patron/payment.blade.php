@@ -115,11 +115,11 @@
                         <label for="receiptUpload">Upload Receipt (JPG or PNG):</label>
                         <input type="file" id="receiptUpload" accept="image/jpeg,image/png">
                         <span id="receiptError" class="input-error">Please upload your payment receipt.</span>
+                        <x-data-privacy-consent form="payment" id="paymentConsent" />
                         <div class="receipt-actions">
                             <button type="button" id="backButton" class="btn-submit payment-back-button">Back</button>
                             <button type="submit" id="submitReceipt" class="btn-submit">Submit Receipt</button>
                         </div>
-                        <x-privacy-note />
                     </form>
                     <div class="loader">
                         <div class="loader-spinner"></div>

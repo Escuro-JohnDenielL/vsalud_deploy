@@ -17,6 +17,7 @@ use App\Services\VenueOccupancyService;
 use App\Services\WaitlistService;
 use App\Support\BookingRules;
 use App\Support\ConsentGate;
+use App\Support\ConsentNotice;
 use App\Support\PatronAudit;
 use App\Support\SecurityLog;
 use App\Support\VenueSlot;
@@ -33,7 +34,7 @@ class ReservationController extends Controller
             return view('admin.reserve', compact('venues'));
         }
 
-        $agreementAccepted = (bool) $request->session()->get('guest_agreed', false);
+        $agreementAccepted = ConsentGate::reservationAccepted($request);
 
         return view('patron.mreserve', compact('agreementAccepted', 'venues'));
     }
@@ -50,10 +51,7 @@ class ReservationController extends Controller
         // Consent is checked before anything else, so a refused submission
         // writes no row and never reaches the form-data log below. The
         // exemption is the authenticated admin guard, never a request field.
-        if (ConsentGate::required(
-            auth('admin')->check(),
-            $request->session()->get('guest_agreed', false)
-        )) {
+        if (! auth('admin')->check() && ! ConsentGate::reservationAccepted($request)) {
             SecurityLog::consentMissing($request->route()?->getName() ?? 'patron.mreserve.submit');
 
             if ($request->expectsJson()) {
@@ -234,6 +232,27 @@ class ReservationController extends Controller
                     false
                 );
 
+                // The consent evidence: the instant and notice version are the
+                // ones captured when the patron agreed, not the moment this
+                // request happened to arrive. When the consent came with the
+                // form itself, those values live on the request instead.
+                $session = $request->session();
+                $noticeVersion = $session->get(ConsentGate::SESSION_VERSION)
+                    ?: $request->input(ConsentGate::VERSION_FIELD);
+
+                ConsentGate::record($request, ConsentNotice::FORM_RESERVATION, [
+                    'notice_version' => $noticeVersion,
+                    'consented_at' => $session->get(ConsentGate::SESSION_AT) ?: now(),
+                    'ip_address' => $session->get(ConsentGate::SESSION_IP) ?: $request->ip(),
+                    'user_agent' => $session->get(ConsentGate::SESSION_AGENT)
+                        ?: substr((string) $request->userAgent(), 0, 500),
+                    'patron_id' => $patron->patron_id,
+                    'inquiry_id' => $inquiry->inquiry_id,
+                    'subject_email' => $patron->email,
+                ]);
+
+                ConsentGate::forgetSessionConsent($request);
+
                 if ($claimedWaitlistSlot) {
                     PatronAudit::log(
                         'Patron Waitlist Claimed',
@@ -278,7 +297,6 @@ class ReservationController extends Controller
             // patron sees it once on the next page. It is flashed for a single
             // view and never placed in the URL.
             $request->session()->flash('tracking_code', $inquiry->tracking_code);
-            $request->session()->forget('guest_agreed');
 
             return redirect()->route('patron.mreserve');
         } catch (\Throwable $th) {
@@ -347,6 +365,15 @@ class ReservationController extends Controller
 
     public function fetchReservation(Request $request)
     {
+        if (! ConsentGate::formAccepted($request)) {
+            SecurityLog::consentMissing('fetch.reservation');
+
+            return response()->json([
+                'success' => false,
+                'message' => ConsentGate::MESSAGE,
+            ], 403);
+        }
+
         $rawCode = $request->input('reservation_code');
         $rawEmail = $request->input('email');
 
@@ -406,6 +433,15 @@ class ReservationController extends Controller
             }
         }
 
+        // The lookup proved ownership, so this is a real act on the patron's
+        // own booking. Record the consent given for it; a failed lookup stays
+        // out of the table.
+        ConsentGate::record($request, ConsentNotice::FORM_BOOKING_LOOKUP, [
+            'patron_id' => $inquiry->patron_id,
+            'inquiry_id' => $inquiry->inquiry_id,
+            'subject_email' => $email,
+        ]);
+
         return response()->json([
             'success' => true,
             'reservation' => $reservation,
@@ -413,11 +449,31 @@ class ReservationController extends Controller
     }
 
     /**
-     * Mark the guest agreement as accepted (session-only).
+     * Record the patron's Data Privacy Act consent for the reservation form.
+     *
+     * The checkbox lives in the agreement modal, which posts here before the
+     * form is usable. The evidence (instant, notice version, IP, user-agent) is
+     * kept in the session and written as a consent row when the booking is
+     * stored, so an abandoned form leaves no row behind.
      */
     public function acceptAgreement(Request $request)
     {
-        $request->session()->put('guest_agreed', true);
+        $version = (string) $request->input('notice_version', '');
+
+        if (! hash_equals(\App\Support\ConsentNotice::version(), $version)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This page was loaded with an older privacy notice. Please reload the page and read the current one.',
+            ], 422);
+        }
+
+        $request->session()->put([
+            ConsentGate::SESSION_ACCEPTED => true,
+            ConsentGate::SESSION_VERSION => $version,
+            ConsentGate::SESSION_AT => now()->toIso8601String(),
+            ConsentGate::SESSION_IP => $request->ip(),
+            ConsentGate::SESSION_AGENT => substr((string) $request->userAgent(), 0, 500),
+        ]);
 
         return response()->json([
             'success' => true,
