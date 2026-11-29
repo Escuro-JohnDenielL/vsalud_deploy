@@ -25,9 +25,9 @@ class AdminPagePermission extends Model
     {
         return [
             'packages'      => 'Packages',
-            'reservations'  => 'Reservations',
-            'inquiries'     => 'Inquiries',
-            'reserve-logs'  => 'Reservation Logs',
+            'reservations'  => 'Reservations (calendar and records)',
+            'inquiries'     => 'Reservations – inquiry actions',
+            'reserve-logs'  => 'Reservations – record actions',
             'payment-logs'  => 'Payment Logs',
             'cancellations' => 'Cancellation Requests',
             'waitlist'      => 'Waitlist',

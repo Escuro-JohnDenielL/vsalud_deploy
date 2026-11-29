@@ -76,7 +76,7 @@
 
             {{-- Reservations Dropdown --}}
             @if($canAccess('reservations') || $canAccess('inquiries') || $canAccess('reserve-logs') || $canAccess('payment-logs') || $canAccess('cancellations') || $canAccess('waitlist'))
-            <li class="nav-dropdown {{ $isActive(['admin/reserve', 'admin/inquiry', 'admin/reserve-logs', 'admin/payment-logs', 'admin/cancellations', 'admin/waitlist']) ? 'active' : '' }}">
+            <li class="nav-dropdown {{ $isActive(['admin/reserve', 'admin/reservations', 'admin/inquiry', 'admin/reserve-logs', 'admin/payment-logs', 'admin/cancellations', 'admin/waitlist']) ? 'active' : '' }}">
                 <a class="nav-dropdown-toggle" href="#" role="button" aria-haspopup="true" aria-expanded="false">
                     <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     Reservations
@@ -87,22 +87,15 @@
                     <li>
                         <a href="{{ route('admin.reserve.create') }}"
                             class="{{ request()->is('admin/reserve') ? 'active' : '' }}">
-                            Reservation Calendar
+                            Booking Calendar
                         </a>
                     </li>
                     @endif
-                    @if($canAccess('inquiries'))
+                    @if($canAccess('reservations') || $canAccess('inquiries') || $canAccess('reserve-logs'))
                     <li>
-                        <a href="{{ route('admin.inquiry') }}" class="{{ request()->is('admin/inquiry') ? 'active' : '' }}">
-                            Inquiries
-                        </a>
-                    </li>
-                    @endif
-                    @if($canAccess('reserve-logs'))
-                    <li>
-                        <a href="{{ route('admin.reserve-logs') }}"
-                            class="{{ request()->is('admin/reserve-logs') ? 'active' : '' }}">
-                            Reservation Logs
+                        <a href="{{ route('admin.reservations.index') }}"
+                            class="{{ request()->is('admin/reservations') || request()->is('admin/reservations/*') ? 'active' : '' }}">
+                            Reservations
                         </a>
                     </li>
                     @endif

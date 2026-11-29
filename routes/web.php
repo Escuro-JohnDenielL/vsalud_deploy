@@ -28,9 +28,11 @@ use App\Http\Controllers\Admin\AdminPermissionController;
 use App\Http\Controllers\Admin\FormBuilderController;
 use App\Http\Controllers\Admin\CancellationController as AdminCancellationController;
 use App\Http\Controllers\Admin\WaitlistController as AdminWaitlistController;
+use App\Http\Controllers\Admin\ReservationsController;
 use App\Http\Controllers\WaitlistController;
 use App\Models\Form;
 use App\Models\Inquiry;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 // Patron Routes
@@ -134,8 +136,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'auth.session'
     Route::delete('/venues/photos/{photo}', [VenueController::class, 'destroyPhoto'])->name('venues.photos.destroy');
     Route::post('/venues/photos/{photo}/cover', [VenueController::class, 'makeCover'])->name('venues.photos.cover');
 
-    // Inquiry
-    Route::get('/inquiry', [InquiryController::class, 'index'])->name('inquiry');
+    // Inquiry page is now the merged Reservations panel. The POST endpoint that
+    // creates an inquiry stays where it is.
+    Route::get('/inquiry', fn (Request $request) => redirect()
+        ->route('admin.reservations.index', $request->query()))
+        ->name('inquiry');
     Route::post('/inquiries/{id}/update-status', [InquiryController::class, 'updateStatusAjax'])
         ->name('inquiries.update-status');
     Route::post('/inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
@@ -198,9 +203,22 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'auth.session'
     // Inquiry Category on Report Tab
     Route::get('/event-type-data', [AdminHomeController::class, 'getEventTypeData'])->name('event-type.data');
 
-    // Reserve Logs - FIXED ROUTES
-    Route::get('/reserve-logs', [AdminReservationController::class, 'showReservationLogs'])->name('reserve-logs');
+    // Reserve Logs - legacy URLs kept working as redirects until the merged
+    // panel is verified. The records themselves live in the same tables.
+    Route::get('/reserve-logs', fn (Request $request) => redirect()
+        ->route('admin.reservations.index', $request->query()))
+        ->name('reserve-logs');
     Route::get('/reserve-logs/export', [AdminReservationController::class, 'exportLogs'])->name('reserve-logs.export');
+
+    // Merged Reservations panel: one row per inquiry with its reservation, a
+    // derived stage and the per-record history. Declared before the {id} route
+    // so /reservations/export is not captured as an id.
+    Route::get('/reservations', [ReservationsController::class, 'index'])
+        ->name('reservations.index');
+    Route::get('/reservations/export', [ReservationsController::class, 'export'])
+        ->name('reservations.export');
+    Route::get('/reservations/{inquiry}/history', [ReservationsController::class, 'history'])
+        ->name('reservations.history');
 
     // API routes for reservation management (for AJAX calls)
     Route::get('/reservations/{id}', [AdminReservationController::class, 'getReservation'])->name('reservations.show');

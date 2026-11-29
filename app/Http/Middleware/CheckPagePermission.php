@@ -18,9 +18,15 @@ class CheckPagePermission
         'admin.home'           => 'packages',
         'admin.reserve.create' => 'reservations',
         'admin.reserve.store'  => 'reservations',
-        'admin.inquiry'        => 'inquiries',
-        'admin.reserve-logs'   => 'reserve-logs',
+        'admin.inquiry'        => ['reservations', 'inquiries', 'reserve-logs'],
+        'admin.reserve-logs'   => ['reservations', 'inquiries', 'reserve-logs'],
         'admin.reserve-logs.export' => 'reserve-logs',
+        // Merged Reservations panel. Viewing needs any of the three legacy
+        // slugs so that nobody loses access in the merge; the destructive
+        // actions keep their own slug below.
+        'admin.reservations.index'   => ['reservations', 'inquiries', 'reserve-logs'],
+        'admin.reservations.history' => ['reservations', 'inquiries', 'reserve-logs'],
+        'admin.reservations.export'  => 'reservations',
         'admin.report'         => 'reports',
         'admin.report.export'  => 'reports',
         'admin.feedback'       => 'feedback',
@@ -41,7 +47,7 @@ class CheckPagePermission
         'admin.venues.photos.cover'   => 'packages',
         // Inquiry sub-routes
         'admin.inquiry.store'  => 'inquiries',
-        'admin.inquiries.update-status' => 'inquiries',
+        'admin.inquiries.update-status' => ['inquiries', 'reservations'],
         'admin.inquiries.draft-reply' => 'inquiries',
         // Reports data endpoints
         'admin.inquiry.data'     => 'reports',
@@ -110,7 +116,9 @@ class CheckPagePermission
             return $next($request);
         }
 
-        // Look up the page slug for this route
+        // Look up the page slug(s) for this route. A route may accept any one
+        // of several slugs (the merged panel is reachable through each legacy
+        // page permission); every other route maps to a single slug.
         $routeName = $request->route()?->getName();
         $pageSlug = self::ROUTE_PAGE_MAP[$routeName] ?? null;
 
@@ -119,13 +127,15 @@ class CheckPagePermission
             return $next($request);
         }
 
+        $pageSlugs = array_values((array) $pageSlug);
+
         // Check if this admin has explicit permission for this page
         $hasPermission = \App\Models\AdminPagePermission::where('admin_id', $admin->admin_id)
-            ->where('page_slug', $pageSlug)
+            ->whereIn('page_slug', $pageSlugs)
             ->exists();
 
         if (!$hasPermission) {
-            $this->logDeniedAccess($request, $admin, $pageSlug);
+            $this->logDeniedAccess($request, $admin, implode(' or ', $pageSlugs));
 
             if ($request->expectsJson()) {
                 return response()->json([

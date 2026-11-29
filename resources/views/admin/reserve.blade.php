@@ -19,7 +19,7 @@
             <x-ui.page-info id="adminReserveInfo" title="How to create a reservation">
                 <ol>
                     <li>Click any date on the calendar to open that date's status panel. Full and closed dates can still be opened.</li>
-                    <li>Fill out the form and submit it. This creates the patron's booking request, which then appears on Inquiries.</li>
+                    <li>Fill out the form and submit it. This creates the patron's booking request, which then appears on Reservations.</li>
                     <li>If the Date field in the form is set to a full or closed date, a notice appears and the field is cleared.</li>
                     <li>The venue panel shows which venues are still free on that date.</li>
                     <li>The legend shows how full a date is: Available, Limited, Nearly Full, Full, Closed. Only confirmed reservations count.</li>
