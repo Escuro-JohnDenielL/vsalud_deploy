@@ -21,10 +21,22 @@ class Payment extends Model
         'status',
         'admin_note',
         'amount',
+        'refund_policy_version',
+        'refund_policy_text',
+        'refundable_at_payment',
+        'refundable_amount_at_payment',
+        'event_date_at_payment',
+        'refund_cutoff_date',
+        'refund_acknowledged_at',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'refundable_at_payment' => 'boolean',
+        'refundable_amount_at_payment' => 'decimal:2',
+        'event_date_at_payment' => 'date',
+        'refund_cutoff_date' => 'date',
+        'refund_acknowledged_at' => 'datetime',
     ];
 
     public function inquiry()

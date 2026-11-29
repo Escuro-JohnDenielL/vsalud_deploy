@@ -15,10 +15,27 @@ class CancellationRequest extends Model
         'status',
         'admin_id',
         'admin_note',
+        'refund_eligible',
+        'refund_amount',
+        'event_date_at_request',
+        'refund_cutoff_date',
+        'refund_policy_version',
+        'refund_policy_text',
+        'refund_evaluated_at',
+        'refund_override',
+        'refund_decision',
+        'refund_override_note',
     ];
 
     protected $casts = [
         'status' => 'string',
+        'refund_eligible' => 'boolean',
+        'refund_amount' => 'decimal:2',
+        'event_date_at_request' => 'date',
+        'refund_cutoff_date' => 'date',
+        'refund_evaluated_at' => 'datetime',
+        'refund_override' => 'boolean',
+        'refund_decision' => 'boolean',
     ];
 
     public function reservation()

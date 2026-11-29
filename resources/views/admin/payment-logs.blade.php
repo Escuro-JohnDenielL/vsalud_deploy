@@ -113,7 +113,15 @@
                                                         <td>{{ $payment_log->payment_type ?? '-' }}</td>
                                                         <td>{{ $payment_log->payment_method ?? '-' }}</td>
                                                         <td>{{ $payment_log->tracking_code ?? '-' }}</td>
-                                                        <td>{{ $payment_log->amount_display }}</td>
+                                                        <td>
+                                                            {{ $payment_log->amount_display }}
+                                                            <br><small class="vs-none">
+                                                                Refund terms:
+                                                                {{ $payment_log->refundable_at_payment === null
+                                                                    ? 'not recorded'
+                                                                    : ($payment_log->refundable_at_payment ? 'refundable' : 'non-refundable') }}
+                                                            </small>
+                                                        </td>
                                                         <td>
                                                             <select class="payment-status-dropdown vs-form-control" data-payment-id="{{ $payment_log->payment_id }}">
                                                                 <option value="pending" {{ $payment_log->status === 'pending' ? 'selected' : '' }}>Pending</option>
@@ -215,6 +223,20 @@
                                     <div class="detail-row"><span class="detail-label">Method</span><span class="detail-value">{{ $payment_log->payment_method ?? 'Not recorded' }}</span></div>
                                     <div class="detail-row"><span class="detail-label">Tracking code</span><span class="detail-value">{{ $payment_log->tracking_code ?? 'Not recorded' }}</span></div>
                                     <div class="detail-row"><span class="detail-label">Amount</span><span class="detail-value">{{ $group['amount_display'] }}</span></div>
+                                    <div class="detail-row">
+                                        <span class="detail-label">Refund terms</span>
+                                        <span class="detail-value">
+                                            {{ $payment_log->refundable_at_payment === null
+                                                ? 'Not recorded (payment made before the policy)'
+                                                : ($payment_log->refundable_at_payment ? 'Refundable' : 'Non-refundable') }}
+                                        </span>
+                                    </div>
+                                    @if ($payment_log->refund_policy_text)
+                                        <div class="detail-row">
+                                            <span class="detail-label">Policy</span>
+                                            <span class="detail-value">{{ $payment_log->refund_policy_text }}</span>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                             <div class="detail-section">

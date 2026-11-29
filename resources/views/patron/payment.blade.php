@@ -50,6 +50,10 @@
                     </select>
                 </div>
 
+                {{-- The personal data is entered here, so the Data Privacy Act
+                     consent lives here. The receipt step reuses it. --}}
+                <x-data-privacy-consent form="payment" id="paymentConsent" />
+
                 <button type="button" id="generateOrder" class="btn-submit">Generate Payment Instructions</button>
             </div>
 
@@ -112,10 +116,27 @@
 
                 <div class="receipt-upload">
                     <form id="receiptForm">
+                        {{-- Refund terms, filled from /payment/refund-policy once
+                             the reservation code resolves. The acknowledgment is
+                             stored with the payment. --}}
+                        <section id="refundPolicyCard" class="refund-policy" hidden aria-live="polite">
+                            <h3 class="refund-policy__title">Refund policy</h3>
+                            <p id="refundPolicyStatus" class="refund-policy__status"></p>
+                            <p id="refundPolicyText" class="refund-policy__text"></p>
+                            <p class="refund-policy__meta">
+                                Policy version <span id="refundPolicyVersionLabel"></span>
+                            </p>
+                            <label class="refund-policy__ack" for="refundPolicyAck">
+                                <input type="checkbox" id="refundPolicyAck" required>
+                                <span>I have read and accept the refund policy above.</span>
+                            </label>
+                            <input type="hidden" id="refundPolicyVersion" value="">
+                        </section>
+                        <p id="refundPolicyError" class="input-error" hidden></p>
+
                         <label for="receiptUpload">Upload Receipt (JPG or PNG):</label>
                         <input type="file" id="receiptUpload" accept="image/jpeg,image/png">
                         <span id="receiptError" class="input-error">Please upload your payment receipt.</span>
-                        <x-data-privacy-consent form="payment" id="paymentConsent" />
                         <div class="receipt-actions">
                             <button type="button" id="backButton" class="btn-submit payment-back-button">Back</button>
                             <button type="submit" id="submitReceipt" class="btn-submit">Submit Receipt</button>

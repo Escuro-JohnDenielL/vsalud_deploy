@@ -28,15 +28,9 @@
 
     <section>
         <h2>Reservation & Payment Policy</h2>
-        <p><strong>Reservation Fee:</strong> Php 25,000.00 (Venue & Catering) / Php 5,000.00 (Swimming Pool). Non-refundable, non-consumable, non-transferable.</p>
+        <p><strong>Reservation Fee:</strong> Php 25,000.00 (Venue & Catering) / Php 5,000.00 (Swimming Pool). Non-consumable and non-transferable; its refundability follows the refund policy below.</p>
         <p><strong>Payment Terms:</strong> 50% due one month prior, full payment due two weeks before event. Cash or approved credit cards only. Bank deposits must be advised via fax/email.</p>
-        <p><strong>Cancellation Charges:</strong></p>
-        <ul>
-            <li>25%: 8 months or more before the event</li>
-            <li>50%: 4 to 7 months before the event</li>
-            <li>75%: 2 to 3 months before the event</li>
-            <li>100%: 60 days or less before the event</li>
-        </ul>
+        <p><strong>Refund Policy (pending owner and legal review):</strong> Payments are refundable when you cancel more than {{ \App\Support\RefundPolicy::cutoffDays() }} days before the event date: the full amount you paid is returned. Within {{ \App\Support\RefundPolicy::cutoffDays() }} days of the event, payments are non-refundable, although you may still cancel. If the event date is moved, the event date in force when you request the cancellation is the one used.</p>
     </section>
 
     <section>

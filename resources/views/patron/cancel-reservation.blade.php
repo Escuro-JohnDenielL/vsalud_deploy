@@ -34,6 +34,15 @@
             <div class="details-card">
                 <h3>Reservation Details</h3>
                 <div id="detailsContent"></div>
+
+                {{-- The refund determination for this reservation, shown before
+                     the patron submits. The server freezes the same value when
+                     the request is created. --}}
+                <div id="refundInfo" class="refund-summary" hidden aria-live="polite">
+                    <h4 class="refund-summary__title">Refund</h4>
+                    <p id="refundInfoStatus" class="refund-summary__status"></p>
+                    <p id="refundInfoText" class="refund-summary__text"></p>
+                </div>
             </div>
 
             <div class="cancel-form-card">

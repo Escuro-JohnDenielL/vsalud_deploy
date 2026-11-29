@@ -40,6 +40,7 @@
                             <th>Date</th>
                             <th>Venue</th>
                             <th>Reason</th>
+                            <th>Refund</th>
                             <th>Status</th>
                             <th>Requested</th>
                             <th>Processed by</th>
@@ -66,6 +67,24 @@
                                         </details>
                                     @else
                                         {{ $reason ?: 'None' }}
+                                    @endif
+                                </td>
+                                <td class="vs-cell-nowrap">
+                                    @php($refundDecision = $req->status === 'approved'
+                                        ? ($req->refund_decision ?? $req->refund_eligible)
+                                        : $req->refund_eligible)
+                                    @if ($refundDecision === null)
+                                        <span class="vs-none">Not evaluated</span>
+                                    @else
+                                        <x-ui.badge :variant="$refundDecision ? 'success' : 'danger'">
+                                            {{ $refundDecision ? 'Refundable' : 'Non-refundable' }}
+                                        </x-ui.badge>
+                                        @if ($refundDecision && $req->refund_amount)
+                                            <br><small>₱{{ number_format((float) $req->refund_amount, 2) }}</small>
+                                        @endif
+                                        @if ($req->refund_override)
+                                            <br><small class="vs-none">Overridden by admin</small>
+                                        @endif
                                     @endif
                                 </td>
                                 <td>
@@ -95,7 +114,10 @@
                                         <x-ui.row-actions>
                                             <x-slot:view>
                                                 <button type="button" class="vs-row-actions__view btn-approve"
-                                                    data-request-id="{{ $req->id }}">Approve</button>
+                                                    data-request-id="{{ $req->id }}"
+                                                    data-refund-eligible="{{ $req->refund_eligible === null ? '' : ($req->refund_eligible ? '1' : '0') }}"
+                                                    data-refund-amount="{{ $req->refund_amount !== null ? number_format((float) $req->refund_amount, 2) : '' }}"
+                                                    data-refund-version="{{ $req->refund_policy_version ?? '' }}">Approve</button>
                                             </x-slot:view>
                                             <x-slot:menu>
                                                 <button type="button" class="vs-overflow__item vs-overflow__item--danger btn-deny"
@@ -108,7 +130,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <x-ui.empty-row :colspan="10" message="No cancellation requests found." />
+                            <x-ui.empty-row :colspan="11" message="No cancellation requests found." />
                         @endforelse
                     </tbody>
                 </table>
@@ -127,6 +149,17 @@
             <form id="approveForm">
                 @csrf
                 <input type="hidden" id="approveRequestId" name="request_id" />
+
+                <div class="form-group">
+                    <label for="approveRefundDecision">Refund decision</label>
+                    <p id="approveRefundSummary" class="vs-none" style="margin: 4px 0 8px; font-size: 13px;">Not evaluated.</p>
+                    <select id="approveRefundDecision" name="refund_decision" class="vs-form-control">
+                        <option value="policy">Follow the policy determination</option>
+                        <option value="refund">Refund the payment</option>
+                        <option value="no_refund">Do not refund</option>
+                    </select>
+                </div>
+
                 <div class="form-group">
                     <label for="approveNote">Admin Note (required, included in email):</label>
                     <textarea id="approveNote" name="admin_note" rows="3" placeholder="Why is this cancellation being approved?" required minlength="5"></textarea>

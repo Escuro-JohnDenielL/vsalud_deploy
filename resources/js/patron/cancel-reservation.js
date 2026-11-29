@@ -5,6 +5,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const detailsContent = document.getElementById("detailsContent");
     const messageContainer = document.getElementById("messageContainer");
 
+    // Refund determination for the looked-up reservation.
+    const refundInfo = document.getElementById("refundInfo");
+    const refundInfoStatus = document.getElementById("refundInfoStatus");
+    const refundInfoText = document.getElementById("refundInfoText");
+
+    function renderRefund(refund) {
+        if (!refund || !refundInfo) return;
+
+        refundInfo.hidden = false;
+        refundInfoStatus.textContent = refund.refundable
+            ? "Refundable if you cancel now"
+            : "Non-refundable";
+        refundInfoStatus.className =
+            "refund-summary__status " +
+            (refund.refundable
+                ? "refund-summary__status--yes"
+                : "refund-summary__status--no");
+        refundInfoText.textContent = refund.disclaimer || "";
+    }
+
     function showMessage(message, type = "info") {
         messageContainer.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
     }
@@ -144,6 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
 
             detailsDiv.style.display = "block";
+            renderRefund(data.refund);
             showMessage("Reservation found. Fill in the reason below to submit your cancellation request.", "success");
         } catch (err) {
             showMessage("An error occurred. Please try again.", "error");
@@ -211,6 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (data.success) {
                 showMessage(data.message, "success");
+                if (data.refund) renderRefund(data.refund);
                 // Hide the form and show a success state
                 cancelForm.style.display = "none";
                 detailsDiv.querySelector("h3").textContent = "Request Submitted";

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Inquiry;
+use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\CancellationRequest;
 use App\Rules\EmailAddress;
@@ -11,6 +12,7 @@ use App\Support\ConsentGate;
 use App\Support\ConsentNotice;
 use App\Support\IdentityMatch;
 use App\Support\PatronAudit;
+use App\Support\RefundPolicy;
 use App\Support\SecurityLog;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -118,6 +120,11 @@ class CancellationController extends Controller
             ]);
         }
 
+        $refund = RefundPolicy::evaluate(
+            $reservation->date ?? $inquiry->date,
+            $this->approvedPaid($inquiry->inquiry_id)
+        );
+
         return response()->json([
             'success' => true,
             'reservation' => [
@@ -126,6 +133,9 @@ class CancellationController extends Controller
                 'package' => $reservation->event_type ?? $inquiry->event_type,
                 'status'  => $inquiry->status ?? 'Pending',
             ],
+            // The terms the patron is cancelling under. The same determination
+            // is recomputed and frozen when the request is submitted.
+            'refund' => $refund,
         ]);
     }
 
@@ -184,11 +194,25 @@ class CancellationController extends Controller
         }
 
         try {
+            // Frozen at request time: an approval uses this snapshot unless an
+            // admin overrides it with a reason.
+            $refund = RefundPolicy::evaluate(
+                $reservation->date ?? $inquiry->date,
+                $this->approvedPaid($inquiry->inquiry_id)
+            );
+
             CancellationRequest::create([
                 'reserve_id'   => $reservation->reserve_id,
                 'patron_email' => $validated['patron_email'],
                 'reason'       => $validated['reason'] ?? null,
                 'status'       => 'pending',
+                'refund_eligible' => $refund['refundable'],
+                'refund_amount' => $refund['refundable_amount'],
+                'event_date_at_request' => $refund['event_date'],
+                'refund_cutoff_date' => $refund['cutoff_date'],
+                'refund_policy_version' => $refund['policy_version'],
+                'refund_policy_text' => $refund['disclaimer'],
+                'refund_evaluated_at' => now(),
             ]);
 
             PatronAudit::log(
@@ -209,6 +233,7 @@ class CancellationController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Your cancellation request has been submitted. An admin will review it shortly.',
+                'refund' => $refund,
             ]);
         } catch (\Exception $e) {
             Log::error('Failed to submit cancellation request: ' . $e->getMessage());
@@ -248,5 +273,19 @@ class CancellationController extends Controller
     private function failedLookupKey(string $code, Request $request): string
     {
         return 'cancel-lookup-failed:' . sha1(mb_strtolower(trim($code)) . '|' . (string) $request->ip());
+    }
+
+    /**
+     * Approved money recorded for an inquiry, as a bc-math string.
+     */
+    private function approvedPaid(int $inquiryId): string
+    {
+        $paid = Payment::where('inquiry_id', $inquiryId)
+            ->where('status', 'approved')
+            ->whereNotNull('amount')
+            ->selectRaw('CAST(COALESCE(SUM(amount), 0) AS CHAR) AS approved_total')
+            ->value('approved_total');
+
+        return bcadd((string) $paid, '0', 2);
     }
 }

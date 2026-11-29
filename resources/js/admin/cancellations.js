@@ -14,6 +14,32 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener("click", () => {
             const modal = document.getElementById("approveModal");
             document.getElementById("approveRequestId").value = btn.dataset.requestId;
+
+            // Show the frozen refund determination and reset the decision to
+            // "follow the policy" every time the dialog opens.
+            const summary = document.getElementById("approveRefundSummary");
+            const decision = document.getElementById("approveRefundDecision");
+            const eligible = btn.dataset.refundEligible;
+            const amount = btn.dataset.refundAmount;
+            const version = btn.dataset.refundVersion;
+
+            if (decision) decision.value = "policy";
+
+            if (summary) {
+                if (eligible === "") {
+                    summary.textContent = "This request was created before the refund policy, so it has no determination.";
+                } else if (eligible === "1") {
+                    summary.textContent =
+                        "Policy: refundable" +
+                        (amount ? " — ₱" + amount : "") +
+                        (version ? ` (policy ${version}).` : ".");
+                } else {
+                    summary.textContent =
+                        "Policy: non-refundable — the event was within the cutoff when the request was made." +
+                        (version ? ` (policy ${version})` : "");
+                }
+            }
+
             window.vsModalPrepareOpen(modal);
             modal.style.display = "flex";
             modal.classList.add('open');
@@ -69,7 +95,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Content-Type": "application/json",
                     "X-CSRF-TOKEN": csrf,
                 },
-                body: JSON.stringify({ admin_note: adminNote }),
+                body: JSON.stringify({
+                    admin_note: adminNote,
+                    refund_decision: document.getElementById("approveRefundDecision")?.value || "policy",
+                }),
             });
 
             const data = await response.json();

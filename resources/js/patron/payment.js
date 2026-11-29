@@ -22,9 +22,18 @@ document.addEventListener("DOMContentLoaded", function () {
     const reservationCode = document.getElementById("reservation_code");
     const receiptUpload = document.getElementById("receiptUpload");
     const consentCheckbox = document.getElementById("paymentConsent");
-    const noticeVersionField = receiptForm?.querySelector(
+    const noticeVersionField = document.querySelector(
         'input[name="data_privacy_notice_version"]'
     );
+
+    // Refund policy (shown once the reservation code resolves)
+    const refundCard = document.getElementById("refundPolicyCard");
+    const refundStatus = document.getElementById("refundPolicyStatus");
+    const refundText = document.getElementById("refundPolicyText");
+    const refundVersionLabel = document.getElementById("refundPolicyVersionLabel");
+    const refundAck = document.getElementById("refundPolicyAck");
+    const refundVersionField = document.getElementById("refundPolicyVersion");
+    const refundError = document.getElementById("refundPolicyError");
 
     // Error elements
     const fullNameError = document.getElementById("fullNameError");
@@ -156,6 +165,86 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function showRefundError(message) {
+        refundCard.hidden = false;
+        refundStatus.textContent = "Could not load the refund terms";
+        refundStatus.className = "refund-policy__status refund-policy__status--no";
+        refundText.textContent = message;
+        refundVersionField.value = "";
+        refundAck.checked = false;
+        refundError.hidden = false;
+        refundError.textContent = message;
+    }
+
+    function renderRefundPolicy(refund) {
+        refundCard.hidden = false;
+        refundError.hidden = true;
+        refundError.textContent = "";
+        refundAck.checked = false;
+
+        refundStatus.textContent = refund.refundable
+            ? "Refundable if you cancel now"
+            : "Non-refundable";
+        refundStatus.className =
+            "refund-policy__status " +
+            (refund.refundable
+                ? "refund-policy__status--yes"
+                : "refund-policy__status--no");
+        refundText.textContent = refund.disclaimer || "";
+        refundVersionLabel.textContent = refund.policy_version || "";
+        refundVersionField.value = refund.policy_version || "";
+    }
+
+    // Server-computed terms for this reservation. The same terms are recomputed
+    // again when the receipt is submitted, so this only decides what is shown.
+    async function loadRefundPolicy() {
+        refundCard.hidden = false;
+        refundError.hidden = true;
+        refundStatus.textContent = "Checking the refund terms…";
+        refundStatus.className = "refund-policy__status";
+        refundText.textContent = "";
+        refundVersionField.value = "";
+        refundVersionLabel.textContent = "";
+
+        const csrf = document
+            .querySelector('meta[name="csrf-token"]')
+            ?.getAttribute("content") || "";
+
+        try {
+            const response = await fetch("/payment/refund-policy", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                    "X-CSRF-TOKEN": csrf,
+                },
+                body: JSON.stringify({
+                    email: emailInput.value.trim(),
+                    reservation_code: reservationCode.value.trim(),
+                    data_privacy_consent: true,
+                    data_privacy_notice_version: noticeVersionField?.value || "",
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                showRefundError(
+                    data.message ||
+                        "We could not match that reservation code and email address."
+                );
+                return;
+            }
+
+            renderRefundPolicy(data.refund || {});
+        } catch (error) {
+            console.error("Refund policy lookup failed:", error);
+            showRefundError(
+                "We could not load the refund terms. Check your connection and try again."
+            );
+        }
+    }
+
     function smoothScrollTo(element) {
         const offsetTop = element.offsetTop - 20;
         window.scrollTo({
@@ -168,19 +257,34 @@ document.addEventListener("DOMContentLoaded", function () {
     generateOrderBtn.addEventListener("click", function (e) {
         e.preventDefault();
 
-        if (validateForm()) {
-            updatePaymentInstructions();
-
-            // Hide order form and show payment instructions
-            orderForm.style.display = "none";
-            paymentInstructions.style.display = "block";
-            successMessage.style.display = "none";
-
-            // Scroll to payment instructions
-            setTimeout(() => {
-                smoothScrollTo(paymentInstructions);
-            }, 100);
+        if (!validateForm()) {
+            return;
         }
+
+        // The button is outside a <form>, so the unchecked-by-default consent
+        // box is enforced here as well as on the server.
+        if (!consentCheckbox?.checked) {
+            window.vsNotify(
+                "Please read and agree to the Data Privacy Act notice before continuing.",
+                "error"
+            );
+            consentCheckbox?.focus();
+            return;
+        }
+
+        updatePaymentInstructions();
+
+        // Hide order form and show payment instructions
+        orderForm.style.display = "none";
+        paymentInstructions.style.display = "block";
+        successMessage.style.display = "none";
+
+        loadRefundPolicy();
+
+        // Scroll to payment instructions
+        setTimeout(() => {
+            smoothScrollTo(paymentInstructions);
+        }, 100);
     });
 
     backButton.addEventListener("click", function (e) {
@@ -243,6 +347,23 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            if (!refundVersionField.value) {
+                window.vsNotify(
+                    "The refund terms are not loaded yet. Generate the payment instructions again.",
+                    "warning"
+                );
+                return;
+            }
+
+            if (!refundAck?.checked) {
+                window.vsNotify(
+                    "Please acknowledge the refund policy before submitting.",
+                    "error"
+                );
+                refundAck?.focus();
+                return;
+            }
+
             const formData = new FormData();
             formData.append("full_name", fullNameInput.value.trim());
             formData.append("email", emailInput.value.trim());
@@ -254,6 +375,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 "data_privacy_notice_version",
                 noticeVersionField?.value || ""
             );
+            formData.append("refund_policy_ack", "1");
+            formData.append("refund_policy_version", refundVersionField.value);
             formData.append("receipt", receiptUpload.files[0]);
 
             // Disable UI

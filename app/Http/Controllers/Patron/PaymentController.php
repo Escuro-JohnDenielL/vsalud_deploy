@@ -8,6 +8,7 @@ use App\Support\ConsentNotice;
 use App\Support\FeedbackInput;
 use App\Support\IdentityMatch;
 use App\Support\PatronAudit;
+use App\Support\RefundPolicy;
 use App\Support\SecurityLog;
 use App\Support\TrackingCode;
 use Illuminate\Http\Request;
@@ -34,6 +35,48 @@ class PaymentController extends Controller
     public function index()
     {
         return view('patron.payment');
+    }
+
+    /**
+     * The refund terms for a reservation, shown before the receipt is uploaded.
+     *
+     * Read-only: it answers with the same ownership checks as the upload and
+     * nothing else (no name, no contact, no payment history).
+     */
+    public function policy(Request $request)
+    {
+        if (! ConsentGate::formAccepted($request)) {
+            SecurityLog::consentMissing('payment.refund-policy');
+
+            return response()->json([
+                'success' => false,
+                'message' => ConsentGate::MESSAGE,
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'max:254', new \App\Rules\EmailAddress()],
+            'reservation_code' => 'required|string|max:32',
+        ]);
+
+        $inquiry = Inquiry::with('patron')->where('tracking_code', trim($validated['reservation_code']))->first();
+        $reservation = Reservation::where('inquiry_id', $inquiry->inquiry_id ?? 0)->first();
+
+        if (! $inquiry || ! $reservation
+            || ! IdentityMatch::emailMatches($inquiry->patron->email ?? null, $validated['email'])) {
+            return response()->json([
+                'success' => false,
+                'message' => self::GENERIC_FAILURE,
+            ], 422);
+        }
+
+        $refund = RefundPolicy::forPayment($reservation->date ?? $inquiry->date);
+
+        return response()->json([
+            'success' => true,
+            'refund' => $refund,
+            'cutoff_days' => RefundPolicy::cutoffDays(),
+        ]);
     }
 
     public function bankQr()
@@ -119,6 +162,23 @@ class PaymentController extends Controller
             ], 403);
         }
 
+        // The refund terms are acknowledged with the receipt. The version guard
+        // covers a page left open across a wording change: the patron must read
+        // the terms that are in force now.
+        if (! hash_equals(RefundPolicy::version(), (string) $request->input('refund_policy_version', ''))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The refund policy was updated. Please reload the page and read the current terms.',
+            ], 422);
+        }
+
+        if (! $request->boolean('refund_policy_ack')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please acknowledge the refund policy before submitting your receipt.',
+            ], 422);
+        }
+
         // Clean before validating: control characters are stripped from the
         // name first, so they cannot be used to pad a value past the length
         // limit or to hide a blank name inside a "present" string.
@@ -192,6 +252,12 @@ class PaymentController extends Controller
             ], 422);
         }
 
+        // The terms this receipt is made under, recomputed on the server so a
+        // tampered page cannot claim different terms. The refundable amount is
+        // not known until the receipt is approved, so only the time rule is
+        // stored here; the amount is fixed when a cancellation is requested.
+        $refund = RefundPolicy::forPayment($reservation->date ?? $inquiry->date);
+
         $trackingCode = TrackingCode::unique(
             fn (string $code) => Payment::query()->where('tracking_code', $code)->exists()
         );
@@ -238,6 +304,15 @@ class PaymentController extends Controller
             'receipt_path' => $receiptPath,
             'email' => $validated['email'],
             'status' => 'pending',
+            // The exact refund terms shown, and the acknowledgment that they
+            // were read, travel with the payment.
+            'refund_policy_version' => $refund['policy_version'],
+            'refund_policy_text' => $refund['disclaimer'],
+            'refundable_at_payment' => $refund['refundable'],
+            'refundable_amount_at_payment' => null,
+            'event_date_at_payment' => $refund['event_date'],
+            'refund_cutoff_date' => $refund['cutoff_date'],
+            'refund_acknowledged_at' => now(),
         ]);
 
         // Audit the upload without recording anything about the money: no

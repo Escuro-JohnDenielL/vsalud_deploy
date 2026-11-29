@@ -455,3 +455,37 @@
     outline: var(--vs-focus-width) solid var(--vs-focus-on-light);
     outline-offset: var(--vs-focus-offset);
 }
+
+/* Refund determination shown with the reservation details. */
+.refund-summary {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid #d6d6d6;
+    border-left: 4px solid #0d7a3e;
+    border-radius: 8px;
+    background: #f8faf9;
+}
+
+.refund-summary__title {
+    margin: 0 0 6px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+}
+
+.refund-summary__status {
+    margin: 0 0 6px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.refund-summary__status--yes { color: #047857; }
+.refund-summary__status--no { color: #b91c1c; }
+
+.refund-summary__text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #374151;
+}

@@ -57,6 +57,10 @@ Route::name('patron.')->group(function () {
         ->name('agree');
     // Payment (proof of receipt upload)
     Route::get('/payment', [PaymentController::class, 'index'])->name('payment');
+    // The refund terms for the entered reservation, shown before the receipt.
+    Route::post('/payment/refund-policy', [PaymentController::class, 'policy'])
+        ->middleware('throttle:payment-policy')
+        ->name('payment.refund-policy');
     Route::get('/payment/bank-qr', [PaymentController::class, 'bankQr'])->name('bank-qr');
     Route::get('/payment/gcash-qr', [PaymentController::class, 'gcashQr'])->name('gcash-qr');
     // Route::post('/payment', [PaymentController::class, 'store'])->name('payment.store');

@@ -56,6 +56,9 @@ class CancellationController extends Controller
         // note is what the patron and the audit trail are told.
         $validated = $request->validate([
             'admin_note' => AuditNote::requiredRules(),
+            // policy (default) keeps the frozen determination; refund and
+            // no_refund override it and are recorded as such.
+            'refund_decision' => 'sometimes|nullable|in:policy,refund,no_refund',
         ]);
 
         $cancelRequest = CancellationRequest::with('reservation.inquiry')->findOrFail($id);
@@ -66,6 +69,19 @@ class CancellationController extends Controller
                 'message' => 'This request has already been processed.',
             ]);
         }
+
+        // The frozen policy result is kept as it was; the admin's decision is
+        // stored next to it, and an override is flagged with its reason.
+        $choice = (string) ($validated['refund_decision'] ?? 'policy');
+        $policyEligible = $cancelRequest->refund_eligible;
+        $refundDecision = match ($choice) {
+            'refund' => true,
+            'no_refund' => false,
+            default => $policyEligible,
+        };
+        $refundOverride = $policyEligible !== null
+            && $refundDecision !== null
+            && $refundDecision !== $policyEligible;
 
         $admin = Auth::guard('admin')->user();
         $reservation = $cancelRequest->reservation;
@@ -78,6 +94,9 @@ class CancellationController extends Controller
             $cancelRequest->status = 'approved';
             $cancelRequest->admin_id = $admin->admin_id;
             $cancelRequest->admin_note = $request->admin_note;
+            $cancelRequest->refund_decision = $refundDecision;
+            $cancelRequest->refund_override = $refundOverride;
+            $cancelRequest->refund_override_note = $refundOverride ? $request->admin_note : null;
             $cancelRequest->save();
 
             // Update reservation status
@@ -115,6 +134,12 @@ class CancellationController extends Controller
                 'admin_id'      => $admin->admin_id,
                 'activity_type' => 'Cancellation Approved',
                 'description'   => "Admin {$admin->f_name} {$admin->l_name} approved cancellation request #{$cancelRequest->id} for reservation #{$reservation->reserve_id}"
+                    . ' Refund: ' . ($refundDecision === null
+                        ? 'not evaluated'
+                        : ($refundDecision
+                            ? 'refundable ' . number_format((float) $cancelRequest->refund_amount, 2)
+                            : 'non-refundable'))
+                    . ($refundOverride ? ' (admin override of the policy determination)' : '')
                     . AuditNote::describe($validated['admin_note']),
                 'reserve_id'    => $reservation ? $reservation->reserve_id : null,
                 'inquiry_id'    => $inquiry ? $inquiry->inquiry_id : null,
@@ -130,6 +155,10 @@ class CancellationController extends Controller
                 'event_type'    => $reservation->event_type ?? 'N/A',
                 'theme_motif'   => $reservation->theme_motif ?? 'N/A',
                 'admin_note'    => $request->admin_note,
+                'refund_eligible' => $refundDecision,
+                'refund_amount' => $cancelRequest->refund_amount,
+                'refund_policy_text' => $cancelRequest->refund_policy_text,
+                'refund_override' => $refundOverride,
             ];
 
             // Try to get patron name for a more personal email

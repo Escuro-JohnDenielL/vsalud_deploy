@@ -87,6 +87,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perHour(10)->by('payment-submit:' . (string) $request->ip());
         });
 
+        // Refund-terms lookup before a receipt is uploaded. Bounded per IP so
+        // the endpoint cannot be used to enumerate tracking codes.
+        RateLimiter::for('payment-policy', function (Request $request) {
+            return Limit::perMinute(20)->by('payment-policy:' . (string) $request->ip());
+        });
+
         // Admin password reset. Both steps are already authenticated, so the
         // bucket is keyed on the admin id as well as the IP: three code
         // requests per ten minutes, ten change attempts per ten minutes. The
