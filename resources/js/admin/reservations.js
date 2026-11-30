@@ -52,16 +52,19 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        modal.classList.add("vs-modal--closing");
         const close = () => {
             modal.style.display = "none";
             modal.classList.remove("open", "vs-modal--closing");
             modalTimers.delete(modal);
         };
 
+        // vsModalCloseAfterFade owns the closing class. Adding it here first makes
+        // that helper bail out, leaving a transparent full-viewport overlay that
+        // swallows every click on the page.
         if (window.vsModalCloseAfterFade) {
             window.vsModalCloseAfterFade(modal, close);
         } else {
+            modal.classList.add("vs-modal--closing");
             close();
         }
     }
