@@ -21,11 +21,22 @@ secrets and no values. Read it before pointing a fresh environment at the app.
 
 ### Mail — the delivery path the whole patron journey depends on
 
-- `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION`
-- `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`
+- `MAIL_MAILER` — `resend` in production. `smtp` is only a fallback.
+- `RESEND_KEY` — API key from the Resend dashboard (Sending access).
+- `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` — the sender every message uses. Use a
+  `noreply@` mailbox on a domain **verified in Resend** (for example
+  `noreply@villasalud.online`). Resend refuses to send from a mailbox whose
+  domain is not verified, and it cannot send from a free mailbox such as
+  `@gmail.com`.
+- `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION` —
+  only used when `MAIL_MAILER=smtp`.
 
 If `MAIL_MAILER` is unset the mailer falls back to `log`: messages are written
 to the log instead of delivered, and the UI still reports success.
+
+A `noreply@` sender is not monitored, so every Mailable in `app/Mail` sets a
+`replyTo` of `events@villasalud.online`; patrons who reply reach a staffed
+inbox. Keep that reply-to on any new Mailable.
 
 ### Cache, session, queue
 

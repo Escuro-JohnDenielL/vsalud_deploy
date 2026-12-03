@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Patron;
 use App\Models\Inquiry;
+use App\Models\Payment;
 use App\Models\Form;
 use App\Models\FormField;
 use App\Models\Venue;
@@ -19,6 +20,7 @@ use App\Support\BookingRules;
 use App\Support\ConsentGate;
 use App\Support\ConsentNotice;
 use App\Support\PatronAudit;
+use App\Support\ReservationStage;
 use App\Support\SecurityLog;
 use App\Support\VenueSlot;
 use Illuminate\Support\Facades\Log;
@@ -409,6 +411,24 @@ class ReservationController extends Controller
         // makes the UI render no payment badge.
         $latestPayment = $inquiry->payments()->orderByDesc('payment_id')->first();
 
+        // The same stage the admin panel shows, so the patron reads the same
+        // words: Pencil Booked for a partial (down) payment, Booked once the
+        // approved payments cover the agreed total.
+        $approvedPaid = (string) Payment::where('inquiry_id', $inquiry->inquiry_id)
+            ->where('status', 'approved')
+            ->whereNotNull('amount')
+            ->selectRaw('CAST(COALESCE(SUM(amount), 0) AS CHAR) AS approved_total')
+            ->value('approved_total');
+        $hasRefund = Payment::where('inquiry_id', $inquiry->inquiry_id)
+            ->where('status', 'refunded')
+            ->exists();
+        $bookingStage = ReservationStage::stageFor(
+            $inquiry,
+            $inquiry->reservation,
+            $approvedPaid === '' ? '0.00' : $approvedPaid,
+            $hasRefund
+        );
+
         $reservation = [
             'Name' => $inquiry->patron->name ?? 'N/A',
             'Email' => $inquiry->patron->email ?? '-',
@@ -419,6 +439,7 @@ class ReservationController extends Controller
             'Event Type' => $inquiry->event_type === 'Others' ? $inquiry->other_event_type : $inquiry->event_type,
             'Theme & Motif' => $inquiry->theme_motif === 'Others' ? $inquiry->other_theme_motif : $inquiry->theme_motif,
             'Status' => $inquiry->status ?? 'Pending',
+            'Booking Status' => ReservationStage::label($bookingStage),
             'Payment Status' => $latestPayment?->status,
         ];
 

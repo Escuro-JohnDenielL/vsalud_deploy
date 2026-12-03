@@ -18,9 +18,9 @@
                 <x-ui.page-info id="reservationsInfo" title="How the reservations panel works">
                     <ol>
                         <li>One row is one booking request. The stage is worked out from the request, its reservation and its approved payments; nothing is stored twice.</li>
-                        <li>Inquiry → In Progress → Confirmed → Partially Paid → Paid → Completed. Cancelled and Refunded close the record.</li>
+                        <li>Inquiry → In Progress → Confirmed → Pencil Booked → Booked → Completed. Cancelled and Refunded close the record.</li>
                         <li>Confirm reservation creates the reservation and checks the venue slot and the daily cap first. A missing AM/PM period is asked for before confirming.</li>
-                        <li>Partially Paid means money was received but the agreed total is not covered yet. A down payment lands here, not in Confirmed.</li>
+                        <li>Pencil Booked means a down payment was received and approved but the agreed total is not covered yet. Booked means the approved payments cover the agreed total in full. A down payment never lands in Confirmed.</li>
                         <li>Cancelling a reservation also cancels its inquiry. Deleting a reservation leaves the inquiry behind and the row shows Reservation removed.</li>
                         <li>View opens the record: details, payments, cancellation, consent and the full activity history.</li>
                         <li>Export CSV downloads the current filter. The export is written to the audit trail.</li>

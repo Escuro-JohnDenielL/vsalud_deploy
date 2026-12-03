@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             // Build organized sections: known keys first, then extras
-            const knownKeys = ["Name", "Email", "Contact", "Date", "Time", "Venue", "Event Type", "Theme & Motif", "Status", "Payment Status"];
+            const knownKeys = ["Name", "Email", "Contact", "Date", "Time", "Venue", "Event Type", "Theme & Motif", "Status", "Booking Status", "Payment Status"];
             const extras = Object.keys(r).filter(k => !knownKeys.includes(k));
 
             // Status badge header
@@ -191,6 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // Booking details section
             const bookingRows = [
+                { label: "Booking Status", value: r["Booking Status"], icon: iconSvg("status") },
                 { label: "Date", value: r.Date, icon: iconSvg("calendar") },
                 { label: "Time", value: r.Time, icon: iconSvg("clock") },
                 { label: "Venue", value: r.Venue, icon: iconSvg("venue") },

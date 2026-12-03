@@ -15,6 +15,12 @@ use App\Models\Reservation;
  * reservation precedence over the inquiry status, because the reservation is
  * what occupies the venue and what payments are measured against.
  *
+ * Payment stages use Villa Salud's own booking vocabulary: "Pencil Booked" is a
+ * reservation with a partial (down) payment recognised, and "Booked" is a
+ * reservation whose approved payments cover the agreed total in full. The
+ * stage keys stay stable so saved filters and exports keep working; only the
+ * labels are the patron-facing wording.
+ *
  * The same rules are expressed once in SQL (App\Services\ReservationRecordQuery)
  * for filtering. Keep the two in step; ReservationStageTest locks the matrix.
  */
@@ -35,8 +41,8 @@ class ReservationStage
         self::INQUIRY => 'Inquiry',
         self::IN_PROGRESS => 'In Progress',
         self::CONFIRMED => 'Confirmed',
-        self::PARTIALLY_PAID => 'Partially Paid',
-        self::PAID => 'Paid',
+        self::PARTIALLY_PAID => 'Pencil Booked',
+        self::PAID => 'Booked',
         self::COMPLETED => 'Completed',
         self::CANCELLED => 'Cancelled',
         self::REFUNDED => 'Refunded',
