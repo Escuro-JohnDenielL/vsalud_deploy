@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\Reservation;
 use App\Support\AuditNote;
 use App\Support\PaymentAmount;
+use App\Support\PaymentLedger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -143,10 +144,42 @@ class PaymentStatusController extends Controller
                 }
             }
 
+            $paymentId = (int) $payment->payment_id;
+            $inquiryId = $payment->inquiry_id;
+            $reservationCode = $payment->reservation_code;
+
+            $summaries = PaymentLedger::entries()
+                ->filter(function (array $entry) use ($paymentId, $inquiryId, $reservationCode) {
+                    if ($entry['kind'] === 'reservation') {
+                        if ($reservationCode !== null && $reservationCode !== ''
+                            && $entry['reservation_code'] === $reservationCode) {
+                            return true;
+                        }
+
+                        return $entry['payments']->contains(
+                            fn (Payment $item) => (int) $item->payment_id === $paymentId
+                        );
+                    }
+
+                    $entryPayment = $entry['payment'];
+
+                    return (int) $entryPayment->payment_id === $paymentId
+                        || ($inquiryId !== null && (int) $entryPayment->inquiry_id === (int) $inquiryId);
+                })
+                ->map(fn (array $entry) => PaymentLedger::summary($entry))
+                ->values()
+                ->all();
+
             return response()->json([
                 'success' => true,
                 'mail_sent' => $mailSent,
                 'message' => 'Payment status updated to ' . $newStatus . '.',
+                'payment' => [
+                    'payment_id' => $payment->payment_id,
+                    'status' => $payment->status,
+                    'amount_display' => PaymentLedger::paymentAmountDisplay($payment),
+                ],
+                'summaries' => $summaries,
             ]);
         } catch (\Exception $e) {
             Log::error('Failed to update payment status: ' . $e->getMessage());

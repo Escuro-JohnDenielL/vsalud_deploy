@@ -173,6 +173,54 @@ document.addEventListener('DOMContentLoaded', function () {
     let pendingPaymentId = null;
     let pendingStatus = null;
 
+    function setMoneyCell(cell, display) {
+        if (!cell) return;
+        if (display === null || display === undefined || display === '-') {
+            const none = document.createElement('span');
+            none.className = 'vs-none';
+            none.textContent = 'None';
+            cell.replaceChildren(none);
+            return;
+        }
+        cell.textContent = `₱${display}`;
+    }
+
+    function setConfirmationCell(cell, label, variant) {
+        if (!cell) return;
+        let badge = cell.querySelector('.vs-badge');
+        if (!badge) {
+            badge = document.createElement('span');
+            cell.replaceChildren(badge);
+        }
+        badge.className = `vs-badge vs-badge--${variant}`;
+        badge.textContent = label;
+    }
+
+    // Refresh the totals, confirmation badge, and pending count from the
+    // server's recomputed values so an approval shows "Fully paid" right away.
+    function applyStatusUpdate(data) {
+        if (data.payment) {
+            document.querySelectorAll(`[data-amount-display="${data.payment.payment_id}"]`).forEach(el => {
+                el.textContent = data.payment.amount_display;
+            });
+        }
+
+        (data.summaries || []).forEach(summary => {
+            document.querySelectorAll('[data-group-key]').forEach(row => {
+                if (row.dataset.groupKey !== summary.group_key) return;
+                setMoneyCell(row.querySelector('[data-field="paid"]'), summary.paid_display);
+                setMoneyCell(row.querySelector('[data-field="remaining"]'), summary.remaining_display);
+                setConfirmationCell(
+                    row.querySelector('[data-field="confirmation"]'),
+                    summary.confirmation_label,
+                    summary.confirmation_variant
+                );
+                const pending = row.querySelector('[data-field="pending"]');
+                if (pending) pending.textContent = summary.pending_count;
+            });
+        });
+    }
+
     function sendStatusUpdate(select, paymentId, newStatus, adminNote) {
         const wasDisabled = select?.disabled;
         if (select) {
@@ -193,6 +241,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(({ response, data }) => {
             if (response.ok && data.success) {
                 if (select) select.dataset.previousStatus = newStatus;
+                applyStatusUpdate(data);
                 if (data.mail_sent === false) {
                     window.showAdminToast('Status saved, but the email to the patron failed to send.', 'warning');
                 } else {

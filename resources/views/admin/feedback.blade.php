@@ -10,7 +10,7 @@
     <div class="vs-page vs-admin-feedback">
         <x-ui.page-header title="Customer Feedback" subtitle="View and manage feedback submitted by patrons." />
 
-        <section class="vs-card" aria-labelledby="reviewModerationTitle" style="margin-bottom: 24px;">
+        <section class="vs-card vs-admin-feedback__reviews" aria-labelledby="reviewModerationTitle">
             <div class="vs-card__header">
                 <h2 id="reviewModerationTitle">Verified booking reviews</h2>
                 <p>New reviews stay private until staff approve them. Tracking codes and booking emails are never shown here.</p>

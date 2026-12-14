@@ -66,6 +66,44 @@
   background: var(--color-primary-50);
 }
 
+/* === Verified review moderation panel === */
+.vs-admin-feedback__reviews {
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.vs-admin-feedback__reviews .vs-card__header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--vs-color-control-border);
+}
+
+.vs-admin-feedback__reviews .vs-card__header h2 {
+  margin: 0 0 6px;
+  color: var(--vs-color-deep-green);
+  font-family: var(--vs-font-display);
+  font-size: 22px;
+  font-weight: var(--vs-weight-semibold);
+  line-height: var(--vs-leading-tight);
+}
+
+.vs-admin-feedback__reviews .vs-card__header p {
+  margin: 0;
+  color: var(--vs-color-text-secondary);
+  font-size: var(--vs-text-body-min);
+  line-height: var(--vs-leading-normal);
+}
+
+.vs-admin-feedback__reviews .vs-table-frame {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.vs-admin-feedback__reviews > nav,
+.vs-admin-feedback__reviews > .pagination {
+  padding: var(--vs-space-3) var(--vs-space-6);
+}
+
 /* === Message Cell === */
 .message-cell {
   max-width: 300px;

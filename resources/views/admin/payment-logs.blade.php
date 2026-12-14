@@ -60,7 +60,7 @@
                     <tbody class="paginated-table" id="paymentTableBody">
                         @forelse($payment_groups as $group)
                             @if($group['kind'] === 'reservation')
-                                <tr class="reservation-group-row">
+                                <tr class="reservation-group-row" data-group-key="{{ $group['group_key'] }}">
                                     <td>
                                         <button type="button" class="payment-group-toggle"
                                             aria-expanded="false" aria-controls="{{ $group['dom_id'] }}">
@@ -72,10 +72,10 @@
                                         </button>
                                     </td>
                                     <td>{{ $group['email'] }}</td>
-                                    <td>₱{{ $group['total_display'] }}</td>
-                                    <td>₱{{ $group['paid_display'] }}</td>
-                                    <td>₱{{ $group['remaining_display'] }}</td>
-                                    <td>
+                                    <td data-field="total">₱{{ $group['total_display'] }}</td>
+                                    <td data-field="paid">₱{{ $group['paid_display'] }}</td>
+                                    <td data-field="remaining">₱{{ $group['remaining_display'] }}</td>
+                                    <td data-field="confirmation">
                                         @php
                                             $confirmationVariant = match ($group['confirmation_label']) {
                                                 'Fully paid' => 'success',
@@ -85,7 +85,7 @@
                                         @endphp
                                         <span class="vs-badge vs-badge--{{ $confirmationVariant }}">{{ $group['confirmation_label'] }}</span>
                                     </td>
-                                    <td>{{ $group['pending_count'] }}</td>
+                                    <td data-field="pending">{{ $group['pending_count'] }}</td>
                                     <td>
                                         <button type="button" class="payment-group-details-toggle"
                                             data-payment-count="{{ $group['payment_count'] }}"
@@ -114,7 +114,7 @@
                                                         <td>{{ $payment_log->payment_method ?? '-' }}</td>
                                                         <td>{{ $payment_log->tracking_code ?? '-' }}</td>
                                                         <td>
-                                                            {{ $payment_log->amount_display }}
+                                                            <span data-amount-display="{{ $payment_log->payment_id }}">{{ $payment_log->amount_display }}</span>
                                                             <br><small class="vs-none">
                                                                 Refund terms:
                                                                 {{ $payment_log->refundable_at_payment === null
@@ -149,37 +149,37 @@
                                         default => 'neutral',
                                     };
                                 @endphp
-                                <tr class="standalone-payment-row">
+                                <tr class="standalone-payment-row" data-group-key="{{ $group['group_key'] }}">
                                     <td>
                                         <strong>{{ $group['name'] }}</strong>
                                         <br><small class="vs-none">{{ $group['reservation_code'] ?? 'No reservation code' }}</small>
                                     </td>
                                     <td class="vs-cell-email">{{ $group['email'] }}</td>
-                                    <td>
+                                    <td data-field="total">
                                         @if ($group['total_display'] === '-')
                                             <span class="vs-none">None</span>
                                         @else
                                             ₱{{ $group['total_display'] }}
                                         @endif
                                     </td>
-                                    <td>
+                                    <td data-field="paid">
                                         @if ($group['paid_display'] === '-')
                                             <span class="vs-none">None</span>
                                         @else
                                             ₱{{ $group['paid_display'] }}
                                         @endif
                                     </td>
-                                    <td>
+                                    <td data-field="remaining">
                                         @if ($group['remaining_display'] === '-')
                                             <span class="vs-none">None</span>
                                         @else
                                             ₱{{ $group['remaining_display'] }}
                                         @endif
                                     </td>
-                                    <td>
+                                    <td data-field="confirmation">
                                         <span class="vs-badge vs-badge--{{ $confirmationVariant }}">{{ $group['confirmation_label'] }}</span>
                                     </td>
-                                    <td>{{ $group['pending_count'] }}</td>
+                                    <td data-field="pending">{{ $group['pending_count'] }}</td>
                                     <td>
                                         <div class="standalone-payment-actions">
                                             <select class="payment-status-dropdown vs-form-control" data-payment-id="{{ $payment_log->payment_id }}" aria-label="Payment status for {{ $group['name'] }}">
@@ -222,7 +222,7 @@
                                     <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">{{ $payment_log->payment_type ?? 'Not recorded' }}</span></div>
                                     <div class="detail-row"><span class="detail-label">Method</span><span class="detail-value">{{ $payment_log->payment_method ?? 'Not recorded' }}</span></div>
                                     <div class="detail-row"><span class="detail-label">Tracking code</span><span class="detail-value">{{ $payment_log->tracking_code ?? 'Not recorded' }}</span></div>
-                                    <div class="detail-row"><span class="detail-label">Amount</span><span class="detail-value">{{ $group['amount_display'] }}</span></div>
+                                    <div class="detail-row"><span class="detail-label">Amount</span><span class="detail-value" data-amount-display="{{ $payment_log->payment_id }}">{{ $group['amount_display'] }}</span></div>
                                     <div class="detail-row">
                                         <span class="detail-label">Refund terms</span>
                                         <span class="detail-value">

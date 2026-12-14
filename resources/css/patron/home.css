@@ -13,8 +13,9 @@
 /* Five packages share one row on wide screens; smaller screens can scroll the row. */
 
 .packages {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: stretch;
   gap: 16px;
   padding: 24px 0;
@@ -1574,14 +1575,14 @@
 }
 
 /* Shared patron surface styling */
+/* Five cards share a row; a short row stays centred at the same card width. */
 .vs-layout--patron .packages {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: stretch;
   gap: var(--vs-space-4);
-  overflow-x: auto;
   padding: var(--vs-space-4) 0 var(--vs-space-3);
-  scroll-snap-type: x proximity;
 }
 
 .vs-layout--patron .vs-patron-packages {
@@ -1598,7 +1599,7 @@
 .vs-layout--patron .package-card {
   min-width: 0;
   max-width: none;
-  flex: none;
+  flex: 0 1 calc((100% - 4 * var(--vs-space-4)) / 5);
   scroll-snap-align: start;
   border: 1px solid rgba(0, 107, 83, 0.18);
   border-radius: var(--vs-radius-card);
