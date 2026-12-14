@@ -127,6 +127,62 @@ inbox. Keep that reply-to on any new Mailable.
 7. Sign in as the super admin, complete MFA setup, then create any other admin
    accounts and page permissions through IT Management.
 
+## Loading patron records from the PDF
+
+`Copy of VS - Patron DB.pdf` is transcribed into `database/seeders/PatronDbSeeder.php`
+and, for pasting without a CLI, into `database/patron_db_import.sql`. Each entry
+creates the same three rows a real booking creates — patron, then inquiry, then
+reservation — so the records show up in Inquiries, Reservation Logs, the calendar
+and the reports like any other booking. Both routes are idempotent: a booking is
+skipped when that patron already has an inquiry for the same venue and date, so
+they are safe to run more than once.
+
+Option A — Railway CLI, from the project folder, linked to the web service:
+
+```
+railway link
+railway run php artisan db:seed --class=PatronDbSeeder --force
+```
+
+`railway run` runs the command on this machine with the service's variables, so
+the MySQL service needs its public network (TCP proxy) enabled for the local
+`DB_HOST`/`DB_PORT` to be reachable. If it is not, run the same command inside
+the container instead:
+
+```
+railway ssh php artisan db:seed --class=PatronDbSeeder --force
+```
+
+Option B — no CLI: open the MySQL service in Railway, go to the **Data** tab, open
+the query editor, and run the whole of `database/patron_db_import.sql` as one
+paste. That file is generated next to the seeder and is deliberately not
+committed (`.gitignore` keeps `/database/*.sql` out of the repo), so it only
+exists on a machine that has it; recreate it from the seeder if it is missing.
+It starts with a comment-only pre-flight query — run that once first and confirm
+`inquiry.venue` is `varchar(255)` rather than an enum.
+
+Do not add the seeder to the `Procfile` or `railway.json` start command — the
+deploy runs that command on every restart, and seeding is a one-off step.
+
+Notes on the transcribed data:
+
+- `VenueSeeder` must have run first, otherwise no venue rate exists and
+  `total_amount` stays empty. Private Pool has no rates in
+  `config/venue_pricing.php`, so those five bookings intentionally store no
+  estimate.
+- The PDF has no submission timestamps, so `created_at` is set to one month
+  before the event and never later than yesterday.
+- Event and theme values outside the form's option list (for example "Corporate
+  Thanksgiving Party", "Denim Theme") are stored as `Others` plus the `other_*`
+  column, exactly as the reservation form does.
+- The PDF lists Marc Rivera's event as 2 January 2026, which is already in the
+  past, so that booking is seeded with status `completed`. Change the date in
+  the seeder if it was meant to be 2027.
+- The deployed schema mixes `utf8mb4_unicode_ci` columns (from the original
+  import) with `utf8mb4_0900_ai_ci` ones (added later on MySQL 8+). Comparing a
+  user variable against both raises "Illegal mix of collations", so the SQL
+  script compares emails with `BINARY`. Keep that if you edit the script.
+
 ## Verification after a deploy
 
 - Sign in, complete MFA, and open Packages, Inquiries, Reservation Logs and Reports.
