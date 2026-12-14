@@ -290,17 +290,17 @@ class ReservationController extends Controller
                 ]);
             }
 
-            // Redirect admin to admin home, patrons back to the request page.
+            // Redirect admin to admin home, patrons to the packages page.
             if ($request->is('admin/*')) {
                 return redirect()->route('admin.home', ['toast' => 'success', 'toast_msg' => 'Inquiry successfully created!']);
             }
 
             // The tracking code is required to track, pay or cancel, so the
-            // patron sees it once on the next page. It is flashed for a single
-            // view and never placed in the URL.
+            // patron sees it once on the packages page. It is flashed for a
+            // single view and never placed in the URL.
             $request->session()->flash('tracking_code', $inquiry->tracking_code);
 
-            return redirect()->route('patron.mreserve');
+            return redirect()->route('patron.home');
         } catch (\Throwable $th) {
             Log::error('Failed to insert inquiry: ' . $th->getMessage());
 

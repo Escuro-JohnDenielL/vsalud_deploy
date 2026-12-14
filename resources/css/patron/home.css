@@ -1210,6 +1210,165 @@
   }
 }
 
+/* === Tracking code notice (top-right, after reservation submission) === */
+.tracking-code-notice {
+  position: fixed;
+  top: calc(var(--navbar-height, 72px) + 16px);
+  right: 20px;
+  z-index: 2100;
+  width: min(380px, calc(100vw - 32px));
+  padding: 18px 20px;
+  border: 1px solid var(--vs-color-control-border);
+  border-left: 4px solid var(--vs-color-deep-green);
+  border-radius: var(--vs-radius-card);
+  background: var(--vs-color-surface);
+  box-shadow: var(--vs-shadow-card);
+  color: var(--vs-color-text);
+  font-family: var(--vs-font-ui);
+}
+
+.tracking-code-notice[hidden] {
+  display: none;
+}
+
+.tracking-code-notice__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tracking-code-notice__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--vs-color-pale-green);
+  color: var(--vs-color-deep-green);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.tracking-code-notice__heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tracking-code-notice__heading h2 {
+  margin: 0;
+  color: var(--vs-color-deep-green);
+  font-family: var(--vs-font-display);
+  font-size: 18px;
+  line-height: var(--vs-leading-tight);
+}
+
+.tracking-code-notice__subtitle {
+  margin: 4px 0 0;
+  color: var(--vs-color-text-secondary);
+  font-size: var(--vs-text-secondary-min);
+  line-height: var(--vs-leading-normal);
+}
+
+.tracking-code-notice__close {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--vs-radius-control);
+  background: transparent;
+  color: var(--vs-color-text-secondary);
+  font-family: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tracking-code-notice__close:hover {
+  background: var(--vs-color-pale-green);
+  color: var(--vs-color-deep-green);
+}
+
+.tracking-code-notice__code {
+  margin: 14px 0 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--vs-color-deep-green);
+  border-radius: var(--vs-radius-control);
+  background: #f5f2df;
+  text-align: center;
+}
+
+.tracking-code-notice__code span {
+  color: var(--vs-color-deep-green);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  user-select: all;
+}
+
+.tracking-code-notice__help {
+  margin: 0 0 14px;
+  color: var(--vs-color-text-secondary);
+  font-size: var(--vs-text-secondary-min);
+  line-height: var(--vs-leading-normal);
+}
+
+.tracking-code-notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tracking-code-notice__actions button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--vs-radius-control);
+  font-family: var(--font-body);
+  font-size: var(--vs-text-control-min);
+  font-weight: var(--vs-weight-semibold);
+  cursor: pointer;
+}
+
+.tracking-code-notice__copy {
+  border: 1px solid var(--vs-button-primary-border);
+  background: var(--vs-button-primary-bg);
+  color: var(--vs-button-primary-text);
+}
+
+.tracking-code-notice__copy:hover {
+  border-color: var(--vs-button-primary-hover-border);
+  background: var(--vs-button-primary-hover-bg);
+  color: var(--vs-button-primary-hover-text);
+}
+
+.tracking-code-notice__done {
+  border: 1px solid var(--vs-button-secondary-border);
+  background: var(--vs-button-secondary-bg);
+  color: var(--vs-button-secondary-text);
+}
+
+.tracking-code-notice__done:hover {
+  border-color: var(--vs-button-secondary-hover-border);
+  background: var(--vs-button-secondary-hover-bg);
+  color: var(--vs-button-secondary-hover-text);
+}
+
+.tracking-code-notice :is(button):focus-visible {
+  outline: var(--vs-focus-width) solid var(--vs-focus-on-light);
+  outline-offset: var(--vs-focus-offset);
+}
+
+@media (max-width: 600px) {
+  .tracking-code-notice {
+    top: calc(var(--navbar-height, 72px) + 12px);
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
+
 /* === Data Privacy Act (RA 10173) Notice Modal === */
 .privacy-overlay {
   display: none;

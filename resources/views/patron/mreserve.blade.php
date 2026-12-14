@@ -137,24 +137,12 @@
                 <ol>
                     <li>Choose an available date and complete the form on this page.</li>
                     <li>Agree to the privacy notice and reservation rules, then submit once.</li>
-                    <li>Save the tracking code shown here and sent to your email.</li>
+                    <li>Save the tracking code shown on the Packages page after you submit and sent to your email.</li>
                     <li>Villa Salud will review the request; it is not confirmed until approved.</li>
                     <li>If a date is full, use the calendar's waitlist option.</li>
                 </ol>
             </x-ui.page-info>
         </div>
-
-        @if (session('tracking_code'))
-            <section class="reservation-submission-success" role="status" aria-labelledby="reservationSubmittedTitle">
-                <h2 id="reservationSubmittedTitle">Request received</h2>
-                <p>Your request is pending Villa Salud's review; it is not confirmed yet. Save this tracking code to manage your booking.</p>
-                <div class="reservation-submission-success__code">
-                    <code id="reservationTrackingCode">{{ session('tracking_code') }}</code>
-                    <button type="button" id="copyReservationTrackingCode">Copy code</button>
-                </div>
-                <p class="reservation-submission-success__email">We also sent the code to your booking email.</p>
-            </section>
-        @endif
 
         <div class="container vs-patron-reservation__layout">
             <div class="reservation-container">

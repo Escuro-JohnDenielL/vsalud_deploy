@@ -141,28 +141,31 @@
     {{-- Tracking code confirmation — shown once after a patron submits an inquiry.
          The code comes from a one-view session flash, never from the URL. --}}
     @if (session('tracking_code'))
-        <div id="trackingCodeModal" class="privacy-overlay" role="dialog" aria-modal="true"
-            aria-labelledby="trackingCodeTitle" style="z-index:2100; display:flex;">
-            <div class="privacy-modal">
-                <h2 id="trackingCodeTitle">Inquiry submitted</h2>
-                <p class="privacy-modal__subtitle">Your reservation request has been received.</p>
-
-                <div style="margin:20px 0; padding:16px; border:1px dashed #006b53; border-radius:10px; background:#f5f2df; text-align:center;">
-                    <span id="trackingCodeValue"
-                        style="font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:22px; font-weight:700; letter-spacing:2px; color:#004c3a; user-select:all;">{{ session('tracking_code') }}</span>
+        <aside id="trackingCodeModal" class="tracking-code-notice" role="dialog" aria-modal="false"
+            aria-labelledby="trackingCodeTitle" aria-describedby="trackingCodeHelp">
+            <div class="tracking-code-notice__header">
+                <span class="tracking-code-notice__icon" aria-hidden="true">&#10003;</span>
+                <div class="tracking-code-notice__heading">
+                    <h2 id="trackingCodeTitle">Inquiry submitted</h2>
+                    <p class="tracking-code-notice__subtitle">Your reservation request has been received.</p>
                 </div>
-
-                <p class="privacy-modal__body-text" style="text-align:center;">
-                    Save this code. You need it with your email to track, pay or cancel.
-                </p>
-
-                <div class="privacy-modal__actions">
-                    <button type="button" class="privacy-btn" id="copyTrackingCode">Copy code</button>
-                    <button type="button" class="privacy-btn" id="closeTrackingCode"
-                        style="background:#ffffff; color:#006b53; border:1px solid #006b53;">Done</button>
-                </div>
+                <button type="button" class="tracking-code-notice__close" id="dismissTrackingCode"
+                    aria-label="Dismiss notification">&times;</button>
             </div>
-        </div>
+
+            <div class="tracking-code-notice__code">
+                <span id="trackingCodeValue">{{ session('tracking_code') }}</span>
+            </div>
+
+            <p class="tracking-code-notice__help" id="trackingCodeHelp">
+                Save this code. You need it with your email to track, pay or cancel.
+            </p>
+
+            <div class="tracking-code-notice__actions">
+                <button type="button" class="tracking-code-notice__copy" id="copyTrackingCode">Copy code</button>
+                <button type="button" class="tracking-code-notice__done" id="closeTrackingCode">Done</button>
+            </div>
+        </aside>
     @endif
 @endsection
 
@@ -174,11 +177,12 @@
                 var modal = document.getElementById('trackingCodeModal');
                 var copyBtn = document.getElementById('copyTrackingCode');
                 var doneBtn = document.getElementById('closeTrackingCode');
+                var dismissBtn = document.getElementById('dismissTrackingCode');
                 var value = document.getElementById('trackingCodeValue');
                 if (!modal || !copyBtn || !doneBtn || !value) return;
 
                 function close() {
-                    modal.style.display = 'none';
+                    modal.hidden = true;
                 }
 
                 function copyCode() {
@@ -209,11 +213,9 @@
 
                 copyBtn.addEventListener('click', copyCode);
                 doneBtn.addEventListener('click', close);
-                modal.addEventListener('click', function (event) {
-                    if (event.target === modal) close();
-                });
+                dismissBtn?.addEventListener('click', close);
                 document.addEventListener('keydown', function (event) {
-                    if (event.key === 'Escape' && modal.style.display !== 'none') close();
+                    if (event.key === 'Escape' && !modal.hidden) close();
                 });
             })();
         </script>
